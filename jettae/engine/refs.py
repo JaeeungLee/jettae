@@ -69,6 +69,8 @@ def _official(u):
     if not u:
         return None
     h = urlparse(u).netloc.lower()
+    if "/download" in u.lower() or u.lower().endswith((".pdf", ".hwp", ".hwpx", ".zip")):
+        return None
     return u if (h.endswith(".go.kr") or h in ("www.korea.kr", "www.nhis.or.kr")) else None
 
 
