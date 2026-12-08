@@ -1018,7 +1018,7 @@ def assess_marriage_credit(c: Ctx) -> R:
     dl, st = iso(deadline), iso(start)
     # 하한: 부칙(2025-01-01 시행, 시행 이후 확정신고·연말정산분부터) → 2024-01-01 이후 혼인신고분부터
     if hi is not None and hi < start:
-        r.fail(f"{label} — {st} 이전 혼인신고분은 공제 대상이 아님(2025년 시행 개정법은 그 뒤 확정신고·연말정산분부터 적용)", sid_from)
+        r.fail(f"{label} — {st} 이전 혼인신고분은 공제 대상이 아님(국세청 안내: 적용기간 2024~2026년 혼인신고분)", sid_from)
         return r
     if c.ms == "married" and c.reg is None:
         r.check(f"혼인신고일 입력 없음 — {st}~{dl}에 혼인신고했으면 1인 {money(per)}(부부 각자 최대 {money(per * 2)}), "
@@ -1027,9 +1027,15 @@ def assess_marriage_credit(c: Ctx) -> R:
         return r
     if hi is not None and hi <= deadline:
         r.ok(f"{label} → 현행법 {dl} 이전 혼인신고분 공제", sid)
+        disp = f"1인 {money(per)}(부부 각자 받으면 최대 {money(per * 2)})"
+        if c.reg is not None and hi.year < c.basis.year:
+            # 이미 지난 과세기간 — 「다음 연말정산에서 받는다」로 읽히지 않게
+            y = hi.year if lo is None or lo.year == hi.year else f"{lo.year}~{hi.year}"
+            disp = f"1인 {money(per)}({y}년 귀속분 — 그해 연말정산·종합소득세 신고에서 공제)"
+            r.cond(f"{y}년 귀속 공제 — 그해 연말정산·종합소득세 신고에서 받았는지 확인. 못 받았으면 경정청구로 받을 수 있는지 {ask('nts')}에 확인")
         r.benefit = {
             "amount": per,
-            "display": f"1인 {money(per)}(부부 각자 받으면 최대 {money(per * 2)})",
+            "display": disp,
             "calc": f"1인당 min({num(per)}, 혼인신고한 해의 종합소득산출세액) — 평생 1회",
         }
         r.cond("혼인신고한 해의 종합소득산출세액이 있어야 함(산출세액 한도)")

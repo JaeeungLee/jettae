@@ -274,7 +274,16 @@ def build_plan_core(product_ids, balance_date, wedding_date=None, move_in_date=N
     if seoul:
         A.add("서울시 보증료 지원 신청(HF 임차보증금 반환보증, 최대 30만 원)", label="대출실행일 + 90일 이내", hard=False,
               detail="90일째가 휴일이면 다음 근무일까지", sources=["dl_seoul_guarantee_fee_support", "doc_seoul_fee_support"])
-    if credit:
+    credit_from = dt.date.fromisoformat(loader.product("marriage_tax_credit")["eligibility"]["marriage_registration_from"])
+    if credit and reg is not None and reg[2] < credit_from:
+        pass  # 2024-01-01 이전 혼인신고분은 공제 대상이 아님(check_options 가 불가로 판정) → 서류 일정 없음
+    elif credit and reg is not None and reg[2].year < basis.year:
+        # 이미 지난 과세기간(예: 2025년 신고 → 2026-02 연말정산·05 확정신고 지남) — 지난 날짜를 마감으로 내지 않는다
+        y = reg[2].year
+        A.add(f"혼인세액공제({y}년 귀속) 받았는지 확인", label="확인", hard=False,
+              detail=f"공제는 혼인신고한 해({y}년)의 연말정산·종합소득세 신고에서 받는다. 못 받았으면 경정청구로 받을 수 있는지 {ask('nts')}에 확인",
+              sources=["dl_marriage_credit_documents", "doc_marriage_credit"])
+    elif credit:
         yr = (reg[2].year if reg else credit_deadline.year) + 1
         A.add(f"혼인세액공제 신고서 + 혼인관계증명서 회사 제출(연말정산)", label=f"{yr}년 2월 급여일까지", hard=False,
               detail="근로소득자 기준. 놓치면 5월 종합소득 확정신고 때 세무서에 신고", sources=["dl_marriage_credit_documents", "doc_marriage_credit"])

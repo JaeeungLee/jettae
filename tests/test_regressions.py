@@ -211,3 +211,25 @@ def test_v17_marriage_credit_no_date_is_check():
     x = _mtc()
     assert x["verdict"] == "확인 필요" and x["benefit"] is None
     assert "2024-01-01" in x["summary"] and "2026-12-31" in x["summary"]
+
+
+def test_v17_marriage_credit_past_tax_year_not_next_year():
+    """critic(12-08): 2024·2025년 신고분은 그해 연말정산·확정신고가 이미 지났다 → 「다음 연말정산에서」로 읽히면 안 된다."""
+    x = _mtc(marriage_registration_date="2025-06")
+    assert x["verdict"] == "가능" and "2025년 귀속" in x["benefit"]["display"]
+    assert any("경정청구" in c for c in x["conditions"])
+    y = _mtc(marriage_registration_date="2026-03-02")  # 올해 신고 → 다음 해 연말정산(일반 안내 그대로)
+    assert y["verdict"] == "가능" and "귀속" not in y["benefit"]["display"]
+    assert not any("경정청구" in c for c in y["conditions"])
+    assert _mtc(marriage_registration_date="2027-01-01")["verdict"] == "확인 필요"
+
+
+def test_v17_plan_credit_item_for_past_registration():
+    kw = dict(product_ids=["didimdol_newlywed", "marriage_tax_credit"], balance_date="2027-03-15", basis_date="2026-12-08")
+    p25 = build_plan(**kw, marriage_registration_date="2025-05-10")
+    t25 = [i["title"] for i in path(p25, "A")["items"]]
+    assert any("2025년 귀속" in t for t in t25) and not any("2월 급여일" in i.get("date_label", "") for i in path(p25, "A")["items"])
+    p19 = build_plan(**kw, marriage_registration_date="2019-05-10")
+    assert not any("혼인세액공제" in i["title"] for i in path(p19, "A")["items"])
+    p26 = build_plan(**kw, marriage_registration_date="2026-05-10")
+    assert any(i.get("date_label") == "2027년 2월 급여일까지" for i in path(p26, "A")["items"])
