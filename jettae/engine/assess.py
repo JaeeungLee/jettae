@@ -999,7 +999,9 @@ def assess_marriage_credit(c: Ctx) -> R:
     r = R(pid)
     p = r.p
     sid = src(pid, "eligibility.marriage_registration_deadline")
+    sid_from = src(pid, "eligibility.marriage_registration_from")
     deadline = dt.date.fromisoformat(p["eligibility"]["marriage_registration_deadline"])
+    start = dt.date.fromisoformat(p["eligibility"]["marriage_registration_from"])
     per = p["limit"]["credit_per_person"]
     if c.ms == "single":
         r.fail("혼인신고(예정)가 없음 — 해당 없음", sid)
@@ -1013,7 +1015,16 @@ def assess_marriage_credit(c: Ctx) -> R:
     else:  # 결혼예정: 신청일 현재 미신고 → 신고는 신청일 뒤
         lo, hi = c.app, None
         label = f"신청일 {iso(c.app)} 현재 혼인신고 전"
-    dl = iso(deadline)
+    dl, st = iso(deadline), iso(start)
+    # 하한: 부칙(2025-01-01 시행, 시행 이후 확정신고·연말정산분부터) → 2024-01-01 이후 혼인신고분부터
+    if hi is not None and hi < start:
+        r.fail(f"{label} — {st} 이전 혼인신고분은 공제 대상이 아님(2025년 시행 개정법은 그 뒤 확정신고·연말정산분부터 적용)", sid_from)
+        return r
+    if c.ms == "married" and c.reg is None:
+        r.check(f"혼인신고일 입력 없음 — {st}~{dl}에 혼인신고했으면 1인 {money(per)}(부부 각자 최대 {money(per * 2)}), "
+                f"그 전 신고분은 대상 아님", sid_from)
+        r.cond("혼인신고일 입력 없음 — 날짜(연도만도 가능)가 있으면 판정 가능")
+        return r
     if hi is not None and hi <= deadline:
         r.ok(f"{label} → 현행법 {dl} 이전 혼인신고분 공제", sid)
         r.benefit = {

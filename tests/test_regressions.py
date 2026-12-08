@@ -185,3 +185,29 @@ def test_p2_calendar_sorted_by_date_and_ics_same_order():
     assert dates == sorted(dates)
     uids = [str(v["UID"]) for v in icalendar.Calendar.from_ical(out["ics"]).walk("VEVENT")]
     assert uids == [e["uid"] for e in out["events"]]
+
+
+# ── v1.7: 혼인세액공제 적용 하한(2026-12-08 운영 실측에서 발견) ───────────────────
+# 조특법 제92조 본문은 「2026년 12월 31일 이전에 혼인신고를 한 경우」만 적고, 부칙 <법률 제20617호> 제1조(2025-01-01 시행)·
+# 제14조(시행 이후 확정신고·연말정산하는 경우부터 적용) → 2024 과세기간(2024-01-01 이후 혼인신고분)부터. 손으로 정한 경계.
+MTC = dict(transaction="purchase", marital_status="married", income_couple=6000, first_time_buyer=True,
+           house_type="villa", price=20000, appraisal=20000, basis_date="2026-12-08")
+
+
+def _mtc(**kw):
+    return res(check_options(**{**MTC, **kw}), "marriage_tax_credit")
+
+
+def test_v17_marriage_credit_lower_bound():
+    assert _mtc(marriage_registration_date="2019-05-01")["verdict"] == "불가"
+    assert _mtc(marriage_registration_date="2023-12-31")["verdict"] == "불가"
+    assert _mtc(marriage_registration_date="2023")["verdict"] == "불가"
+    assert _mtc(marriage_registration_date="2024-01-01")["verdict"] == "가능"
+    assert _mtc(marriage_registration_date="2026")["verdict"] == "가능"
+    assert _mtc(marriage_registration_date="2023")["source_ids"][0] == "marriage_tax_credit#3"
+
+
+def test_v17_marriage_credit_no_date_is_check():
+    x = _mtc()
+    assert x["verdict"] == "확인 필요" and x["benefit"] is None
+    assert "2024-01-01" in x["summary"] and "2026-12-31" in x["summary"]
