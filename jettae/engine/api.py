@@ -12,11 +12,22 @@ source_id 형식
 """
 from __future__ import annotations
 
-from typing import Optional
+from typing import Callable, Optional
+
+from . import assess, docs, ics, plan, refs
+from .util import InputError
 
 Transaction = str      # "purchase" | "jeonse"
 MaritalStatus = str    # "married" | "engaged" | "single"
 HouseType = str        # "apartment" | "villa" | "multi_household" | "detached" | "officetel"
+
+
+def _call(fn: Callable[[], dict]) -> dict:
+    """잘못된 입력은 예외 대신 {"error", "hint"}."""
+    try:
+        return fn()
+    except InputError as e:
+        return {"error": e.error, "hint": e.hint}
 
 
 def check_options(
@@ -61,7 +72,13 @@ def check_options(
       "highlights": [str]                  # 예: 가능한 상품 중 최저 금리, 한도를 묶는 요인
     }
     """
-    raise NotImplementedError
+    return _call(lambda: assess.check_options_core(
+        transaction=transaction, marital_status=marital_status,
+        marriage_registration_date=marriage_registration_date, wedding_date=wedding_date,
+        application_date=application_date, income_couple=income_couple, income_applicant=income_applicant,
+        applicant_age=applicant_age, net_assets=net_assets, homeless=homeless, first_time_buyer=first_time_buyer,
+        house_type=house_type, price=price, appraisal=appraisal, deposit=deposit, area_m2=area_m2,
+        loan_years=loan_years, basis_date=basis_date))
 
 
 def compare_marriage_timing(**profile) -> dict:
@@ -72,7 +89,7 @@ def compare_marriage_timing(**profile) -> dict:
            "after": <같은 꼴>, "diff": [{"product_id", "name", "before", "after", "why", "source_ids"}],
            "notes": [str]}
     """
-    raise NotImplementedError
+    return _call(lambda: assess.compare_core(profile))
 
 
 def build_plan(
@@ -95,7 +112,9 @@ def build_plan(
            "warnings": [{"level": "경고"|"주의", "text": str, "source_ids": [str]}],   # 기한 지남·임박(basis_date 기준)
            "unknowns": [str]}                                                       # 원문에 없어 '확인 필요'
     """
-    raise NotImplementedError
+    return _call(lambda: plan.build_plan_core(
+        product_ids=product_ids, balance_date=balance_date, wedding_date=wedding_date, move_in_date=move_in_date,
+        contract_date=contract_date, marriage_registration_date=marriage_registration_date, basis_date=basis_date))
 
 
 def make_calendar(
@@ -117,7 +136,10 @@ def make_calendar(
            "ics_filename": "jettae-<plan_id>.ics",
            "ics": str}   # RFC 5545, CRLF, 75옥텟 접기, DTSTAMP 고정(결정적), VALARM -P{remind_days_before}D
     """
-    raise NotImplementedError
+    return _call(lambda: ics.make_calendar_core(
+        product_ids=product_ids, balance_date=balance_date, wedding_date=wedding_date, move_in_date=move_in_date,
+        contract_date=contract_date, marriage_registration_date=marriage_registration_date, basis_date=basis_date,
+        path=path, remind_days_before=remind_days_before))
 
 
 def document_checklist(
@@ -132,17 +154,18 @@ def document_checklist(
                           "applies_to": [str], "source_id"}],
            "notes": [str]}
     """
-    raise NotImplementedError
+    return _call(lambda: docs.document_checklist_core(
+        product_ids=product_ids, marital_status=marital_status, application_date=application_date))
 
 
 def get_source(source_id: str) -> dict:
     """원문 근거 1건: {"source_id", "url", "section", "quote", "checked_at", "supports"} 또는 {"error"}."""
-    raise NotImplementedError
+    return _call(lambda: refs.get_source_core(source_id))
 
 
 def list_changes(since: Optional[str] = None, product_ids: Optional[list[str]] = None) -> dict:
     """규칙 변경 기록(최신순): {"changes": [{"source_id", "date", "what", "affects", "source_url", "quote"}]}."""
-    raise NotImplementedError
+    return _call(lambda: refs.list_changes_core(since=since, product_ids=product_ids))
 
 
 def list_programs() -> dict:
@@ -151,4 +174,4 @@ def list_programs() -> dict:
     반환: {"scope": str, "programs": [{"product_id", "name", "category", "agency", "status"}],
            "out_of_scope": [{"topic", "where"}]}
     """
-    raise NotImplementedError
+    return _call(refs.list_programs_core)

@@ -42,7 +42,7 @@ jobs:
           python scripts/smoke_http.py http://127.0.0.1:8000/mcp ${SMOKE_FLAGS}
           python scripts/smoke_http.py http://127.0.0.1:8000/mcp --host-header jettae-rules.mcp.be-myagent.ai ${SMOKE_FLAGS}
         env:
-          SMOKE_FLAGS: "--skeleton"
+          SMOKE_FLAGS: ""
       - name: Container logs
         if: always()
         run: docker logs jt || true
