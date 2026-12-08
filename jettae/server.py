@@ -299,3 +299,19 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# ── 검수 탐침 전용(probe-min 브랜치) — 릴리즈 환경 변수 JETTAE_PROBE 로 원인 이분 탐색 ──
+_PROBE = os.environ.get("JETTAE_PROBE", "")
+if _PROBE:
+    def _const(**_kw):
+        return {"ok": True}
+
+    for _t in mcp._tool_manager.list_tools():
+        if "const" in _PROBE:  # 설명·스키마는 그대로, 출력만 상수
+            _t.fn = _const
+            _t.is_async = False
+        if "desc" in _PROBE:  # 출력은 그대로, 설명·필드 설명만 최소
+            _t.description = "계산 도구"
+            for _p in _t.parameters.get("properties", {}).values():
+                _p.pop("description", None)
