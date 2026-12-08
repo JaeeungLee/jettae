@@ -302,7 +302,7 @@ if __name__ == "__main__":
 
 
 # ── 검수 탐침 전용(probe-min 브랜치) — 릴리즈 환경 변수 JETTAE_PROBE 로 원인 이분 탐색 ──
-_PROBE = os.environ.get("JETTAE_PROBE", "")
+_PROBE = os.environ.get("JETTAE_PROBE", "const")
 if _PROBE:
     def _const(**_kw):
         return {"ok": True}
