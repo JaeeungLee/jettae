@@ -64,6 +64,14 @@ def _period_end(date_str: str) -> str:
     return last
 
 
+def _official(u):
+    from urllib.parse import urlparse
+    if not u:
+        return None
+    h = urlparse(u).netloc.lower()
+    return u if (h.endswith(".go.kr") or h in ("www.korea.kr", "www.nhis.or.kr")) else None
+
+
 def list_changes_core(since=None, product_ids=None) -> dict:
     sd = parse_date(since, "since")
     if product_ids is not None:
@@ -84,7 +92,7 @@ def list_changes_core(since=None, product_ids=None) -> dict:
             "date": ch["date"],
             "what": ch["what"],
             "affects": list(ch.get("affects", [])),
-            # "source_url": ch.get("source_url"),  # 탐침: URL 제외
+            "source_url": _official(ch.get("source_url")),  # 탐침: 공식 도메인만
             # "quote": ch.get("quote"),  # 탐침: quote 제외
         }))
     rows.sort(key=lambda t: (t[0], t[1]), reverse=True)
