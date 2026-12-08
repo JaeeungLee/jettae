@@ -1,0 +1,3021 @@
+[
+  {
+    "id": "didimdol_general",
+    "family": "didimdol",
+    "name": "내집마련 디딤돌대출 (일반)",
+    "agency": "국토교통부 주택도시기금 (수탁은행 취급)",
+    "category": "purchase",
+    "effective_date": "2026-10-19",
+    "checked_at": "2026-11-30",
+    "eligibility": {
+      "marital_status": "any",
+      "householder_required": true,
+      "adult_required": true,
+      "single_householder_min_age": 30,
+      "single_householder_under30_exception": "민법상 미성년 형제·자매(미혼세대주는 직계존·비속)와 동일세대 부양 6개월 이상이면 가능",
+      "homeless_household_required": true,
+      "first_time_buyer_required": false,
+      "purchase_contract_required": true,
+      "no_other_fund_or_mortgage_loan": true
+    },
+    "income": {
+      "basis": "couple_combined",
+      "income_couple_max": 6000,
+      "income_couple_max_first_time_or_2child": 7000
+    },
+    "net_assets": {
+      "net_assets_max": 51100,
+      "basis_year": 2026,
+      "basis": "couple_combined"
+    },
+    "house": {
+      "allowed_types": [
+        "apartment",
+        "villa",
+        "multi_household",
+        "detached"
+      ],
+      "officetel_allowed": false,
+      "area_max_m2": 85,
+      "value_max": 50000,
+      "value_basis": "담보주택 평가액(대출 접수일 현재)",
+      "valuation_order": [
+        "가격정보(시세)",
+        "국토교통부 공시가격",
+        "분양가액",
+        "감정가액"
+      ]
+    },
+    "limit": {
+      "limit_max": 20000,
+      "limit_max_pre_20250627_contract": 25000,
+      "capped_by_purchase_price": true
+    },
+    "ltv_dti": {
+      "ltv_pct": 70,
+      "ltv_pct_capital_or_regulated": 70,
+      "dti_pct": 60,
+      "dsr_applies": null
+    },
+    "formula": "대출가능액 = min(limit_max, 매매가, floor(평가액 × LTV) − 선순위채권 − 임대보증금 − 최우선변제소액임차보증금), 그리고 DTI 60% 이내",
+    "rates": {
+      "type": "고정 / 10년 고정 후 변동 / 5년 단위 변동 / 변동(국토교통부 고시)",
+      "grid": {
+        "row_axis": "부부합산 연소득 상한(만원, 이하)",
+        "rows": [
+          2000,
+          4000,
+          7000,
+          8500
+        ],
+        "col_axis": "대출기간(년)",
+        "cols": [
+          10,
+          15,
+          20,
+          30
+        ],
+        "values_pct": [
+          [
+            2.85,
+            2.95,
+            3.05,
+            3.1
+          ],
+          [
+            3.2,
+            3.3,
+            3.4,
+            3.45
+          ],
+          [
+            3.55,
+            3.65,
+            3.75,
+            3.8
+          ],
+          [
+            3.9,
+            4.0,
+            4.1,
+            4.15
+          ]
+        ]
+      },
+      "nonmetro_discount_pctp": 0.2,
+      "preferential_exclusive": [
+        {
+          "name": "신혼가구",
+          "pctp": 0.2,
+          "max_years": 5
+        },
+        {
+          "name": "생애최초주택구입자",
+          "pctp": 0.2,
+          "max_years": 5
+        },
+        {
+          "name": "1자녀가구",
+          "pctp": 0.3
+        },
+        {
+          "name": "2자녀가구",
+          "pctp": 0.5
+        },
+        {
+          "name": "다자녀가구",
+          "pctp": 0.7
+        }
+      ],
+      "preferential_additional": [
+        {
+          "name": "청약저축 5년·60회 이상",
+          "pctp": 0.3
+        },
+        {
+          "name": "청약저축 10년·120회 이상",
+          "pctp": 0.4
+        },
+        {
+          "name": "청약저축 15년·180회 이상",
+          "pctp": 0.5
+        },
+        {
+          "name": "부동산 전자계약",
+          "pctp": 0.1,
+          "until_application_date": "2026-12-31"
+        }
+      ],
+      "preferential_cap_pctp": 0.5,
+      "preferential_cap_pctp_multichild": 0.7,
+      "floor_pct": 1.5
+    },
+    "exclusions": [
+      "만 30세 미만 단독세대주(부양 예외 제외)",
+      "세대원 중 주택 보유자(분양권·조합원 입주권 포함)",
+      "주택도시기금대출 또는 은행재원 주택담보대출 이용 중",
+      "상속·증여·재산분할로 주택 취득",
+      "오피스텔(대상 주택이 '주택'으로 한정 — 기금에 오피스텔구입자금이 별도 상품으로 있음)"
+    ],
+    "sources": [
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "상품 요약",
+        "quote": "대출대상 부부합산 연소득 6천만원 이하(생애최초 주택구입자, 2자녀이상 가구는 연소득 7천만원, 신혼가구는 연소득 8.5천만원 이하), 순자산가액 5.11억원 이하 무주택 세대주 (단, 신혼가구 연소득 8.5천만원 초과하나, 부부 중 1인(대출신청인)의 연소득이 6천만원 이하인 경우 대출가능)",
+        "supports": [
+          "income.income_couple_max",
+          "income.income_couple_max_first_time_or_2child",
+          "net_assets.net_assets_max",
+          "eligibility.homeless_household_required",
+          "eligibility.householder_required"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출대상 2. 세대주 도움말",
+        "quote": "만 30세 미만 단독세대주는 대출 제외. 단, 민법상 미성년인 형제·자매 중 1인 이상과 동일세대를 구성하고 주민등록등본상 부양기간(합가일 기준)이 계속해서 6개월 이상인 경우 가능",
+        "supports": [
+          "eligibility.single_householder_min_age",
+          "eligibility.single_householder_under30_exception"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출대상 2. 세대주",
+        "quote": "2. (세대주) 대출접수일 현재 민법상 성년인 세대주",
+        "supports": [
+          "eligibility.adult_required"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출대상 1·4",
+        "quote": "1. (계약) 주택을 취득하기 위하여 주택매매계약을 체결한 자 (상속, 증여, 재산분할로 주택을 취득하는 경우 불가)",
+        "supports": [
+          "eligibility.purchase_contract_required"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출대상 4. 중복대출 금지",
+        "quote": "4. (중복대출 금지) 주택도시기금대출 및 은행재원 주택담보대출 미이용자",
+        "supports": [
+          "eligibility.no_other_fund_or_mortgage_loan"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출대상 6. 자산",
+        "quote": "2026년도 기준 5.11억원",
+        "supports": [
+          "net_assets.basis_year"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대상주택",
+        "quote": "② 대출 접수일 현재 담보주택의 평가액이 5억원(신혼가구 또는 2자녀 이상 가구 6억원) 이하 인 주택",
+        "supports": [
+          "house.value_max",
+          "house.value_basis"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대상주택",
+        "quote": "① 공부상 주거 전용면적이 85㎡(수도권을 제외한 도시지역이 아닌 읍 또는 면 지역 100㎡) 이하 주택으로",
+        "supports": [
+          "house.area_max_m2",
+          "house.allowed_types"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "담보평가",
+        "quote": "대출접수일(또는 대출승인일) 현재의 “가격정보”, “국토교통부에서 제공하는 공시가격”, “분양가액”, “감정가액” 순서로 평가",
+        "supports": [
+          "house.valuation_order"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 1",
+        "quote": "1. 일반 2억원(생애최초 주택구입자 2.4억원, 신혼가구 또는 2자녀 이상 가구 3.2억원) 이내",
+        "supports": [
+          "limit.limit_max"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 1 단서",
+        "quote": "* 단, ‘25.6.27. 이전 계약 체결 건은 일반 2.5억원(생애최초 주택구입자 3억원 이내, 신혼가구 또는 2자녀 이상 가구 4억원) 이내 적용",
+        "supports": [
+          "limit.limit_max_pre_20250627_contract"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 1 LTV",
+        "quote": "- LTV : 70%(생애최초 주택구입자 LTV 80%. 단, 수도권·규제지역 소재 주택은 LTV 70%, 토지임대부 분양주택은 LTV 60%) 이내",
+        "supports": [
+          "ltv_dti.ltv_pct",
+          "ltv_dti.ltv_pct_capital_or_regulated"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 1 DTI",
+        "quote": "- DTI : 60% 이내",
+        "supports": [
+          "ltv_dti.dti_pct"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 2",
+        "quote": "2. 매매(분양)가격 이내로 하되, 대출총액은 (본건 내집마련 디딤돌 대출 + 국민주택건설자금 + 중도금대출 + 기금대출)은 매매가격 초과 불가",
+        "supports": [
+          "limit.capped_by_purchase_price"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 3",
+        "quote": "3. 대출금액 = [(담보주택 평가액 × LTV) – 선순위채권 – 임대보증금 및 최우선변제소액임차보증금]",
+        "supports": [
+          "formula"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/init/include/NewBabyGetInform.jsp",
+        "section": "금리표 응답(POST newBabyGetBuySelect=newMearryHouse&productgb=F, FP05030101 화면이 부르는 값). 행=소득 4구간, 열=10·15·20·30년",
+        "quote": "{\"LOANRATE\" : \"2.85\",\"LOANRATE1\" : \"2.95\",\"LOANRATE2\" : \"3.05\",\"LOANRATE3\" : \"3.10\",\"LOANRATE4\" : \"3.20\",\"LOANRATE5\" : \"3.30\",\"LOANRATE6\" : \"3.40\",\"LOANRATE7\" : \"3.45\",\"LOANRATE8\" : \"3.55\",\"LOANRATE9\" : \"3.65\",\"LOANRATE10\" : \"3.75\",\"LOANRATE11\" : \"3.80\",\"LOANRATE12\" : \"3.90\",\"LOANRATE13\" : \"4.00\",\"LOANRATE14\" : \"4.10\",\"LOANRATE15\" : \"4.15\"",
+        "supports": [
+          "rates.grid",
+          "rates.type"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출금리",
+        "quote": "대출대상주택이 지방 소재인 경우 0.2%p 인하",
+        "supports": [
+          "rates.nonmetro_discount_pctp"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "금리우대(중복 적용 불가)",
+        "quote": "④ 신혼가구 연 0.2%p (대출실행일로부터 최대 5년 적용) ⑤ 생애최초주택구입자 연 0.2%p (대출실행일로부터 최대 5년 적용) ⑥ 다자녀가구 연 0.7%p, 2자녀가구 연 0.5%p, 1자녀가구 연 0.3%p",
+        "supports": [
+          "rates.preferential_exclusive"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "추가우대금리",
+        "quote": "② 부동산 전자계약 체결(2026.12.31. 신규 접수분까지) 연 0.1%p (대출실행일로부터 최대 5년 적용)",
+        "supports": [
+          "rates.preferential_additional"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "우대 상한·하한",
+        "quote": "※ 우대금리 적용 후 최종금리가 연 1.5% 미만인 경우에는 연 1.5%로 적용(단, 우대금리 적용 상한은 0.5%p로 하되, 다자녀가구는 0.7%p로 한다.)",
+        "supports": [
+          "rates.preferential_cap_pctp",
+          "rates.preferential_cap_pctp_multichild",
+          "rates.floor_pct"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출대상 5. 소득",
+        "quote": "5. (소득) 대출신청인과 배우자의 합산 총소득이 연간 6천만원 이하",
+        "supports": [
+          "income.basis"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출대상 6. 자산",
+        "quote": "6. (자산) 대출신청인 및 배우자의 합산 순자산 가액이 통계청에서 발표하는 최근년도 가계금융복지조사의 ‘소득 5분위별 자산 및 부채현황’ 중 소득 4분위 전체가구 평균값 이하(십만원 단위에서 반올림)인 자",
+        "supports": [
+          "net_assets.basis"
+        ]
+      }
+    ],
+    "unsupported_fields": {
+      "ltv_dti.dsr_applies": "디딤돌 페이지에 DSR 언급 없음(DTI만 표기). 확인 필요",
+      "house.officetel_allowed": "원문은 '주택'으로만 한정. 오피스텔 명시 배제 문장은 없음 → false는 해석(신뢰도 중)",
+      "eligibility.marital_status": "혼인 요건이 없다는 뜻(원문에 혼인 조건 문장이 없음 — 부재는 인용할 수 없어 해석으로 둠)",
+      "eligibility.first_time_buyer_required": "생애최초 요건이 없다는 뜻(해석)"
+    },
+    "confidence": "상",
+    "notes": "최우선변제소액임차보증금(방공제) 차감 여부·금액은 수탁은행 심사 사항이라 판정 엔진은 '차감 전/후' 두 값을 내거나 '확인 필요'를 붙인다. 소득 구간이 나뉘는 신혼·생애최초 트랙은 별도 항목(didimdol_newlywed, didimdol_first_time)."
+  },
+  {
+    "id": "didimdol_first_time",
+    "family": "didimdol",
+    "name": "내집마련 디딤돌대출 (생애최초 주택구입자)",
+    "agency": "국토교통부 주택도시기금 (수탁은행 취급)",
+    "category": "purchase",
+    "effective_date": "2026-10-19",
+    "checked_at": "2026-11-30",
+    "eligibility": {
+      "marital_status": "any",
+      "householder_required": true,
+      "single_householder_min_age": 30,
+      "homeless_household_required": true,
+      "first_time_buyer_required": true
+    },
+    "income": {
+      "basis": "couple_combined",
+      "income_couple_max": 7000
+    },
+    "net_assets": {
+      "net_assets_max": 51100,
+      "basis_year": 2026,
+      "basis": "couple_combined"
+    },
+    "house": {
+      "allowed_types": [
+        "apartment",
+        "villa",
+        "multi_household",
+        "detached"
+      ],
+      "officetel_allowed": false,
+      "area_max_m2": 85,
+      "value_max": 50000,
+      "value_basis": "담보주택 평가액"
+    },
+    "limit": {
+      "limit_max": 24000,
+      "limit_max_pre_20250627_contract": 30000,
+      "capped_by_purchase_price": true
+    },
+    "ltv_dti": {
+      "ltv_pct": 80,
+      "ltv_pct_capital_or_regulated": 70,
+      "dti_pct": 60
+    },
+    "formula": "didimdol_general과 같음(LTV만 생애최초 값)",
+    "rates": {
+      "grid_ref": "didimdol_general.rates.grid",
+      "preferential_exclusive_ref": "didimdol_general",
+      "first_time_pref_pctp": 0.2,
+      "preferential_cap_pctp": 0.5,
+      "floor_pct": 1.5
+    },
+    "exclusions": [
+      "didimdol_general.exclusions와 같음"
+    ],
+    "sources": [
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출대상 5. 소득",
+        "quote": "생애최초주택구입자, 다자녀가구, 2자녀 가구는 연간 7천만원 이하",
+        "supports": [
+          "income.income_couple_max"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 1",
+        "quote": "1. 일반 2억원(생애최초 주택구입자 2.4억원, 신혼가구 또는 2자녀 이상 가구 3.2억원) 이내",
+        "supports": [
+          "limit.limit_max"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 1 단서",
+        "quote": "* 단, ‘25.6.27. 이전 계약 체결 건은 일반 2.5억원(생애최초 주택구입자 3억원 이내, 신혼가구 또는 2자녀 이상 가구 4억원) 이내 적용",
+        "supports": [
+          "limit.limit_max_pre_20250627_contract"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 1 LTV",
+        "quote": "- LTV : 70%(생애최초 주택구입자 LTV 80%. 단, 수도권·규제지역 소재 주택은 LTV 70%, 토지임대부 분양주택은 LTV 60%) 이내",
+        "supports": [
+          "ltv_dti.ltv_pct",
+          "ltv_dti.ltv_pct_capital_or_regulated"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대상주택",
+        "quote": "② 대출 접수일 현재 담보주택의 평가액이 5억원(신혼가구 또는 2자녀 이상 가구 6억원) 이하 인 주택",
+        "supports": [
+          "house.value_max",
+          "house.value_basis"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "금리우대",
+        "quote": "⑤ 생애최초주택구입자 연 0.2%p (대출실행일로부터 최대 5년 적용)",
+        "supports": [
+          "rates.first_time_pref_pctp"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "상품 요약",
+        "quote": "대출대상 부부합산 연소득 6천만원 이하(생애최초 주택구입자, 2자녀이상 가구는 연소득 7천만원, 신혼가구는 연소득 8.5천만원 이하), 순자산가액 5.11억원 이하 무주택 세대주 (단, 신혼가구 연소득 8.5천만원 초과하나, 부부 중 1인(대출신청인)의 연소득이 6천만원 이하인 경우 대출가능)",
+        "supports": [
+          "eligibility.householder_required",
+          "eligibility.homeless_household_required",
+          "net_assets.net_assets_max"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출대상 2. 세대주 도움말",
+        "quote": "만 30세 미만 단독세대주는 대출 제외. 단, 민법상 미성년인 형제·자매 중 1인 이상과 동일세대를 구성하고 주민등록등본상 부양기간(합가일 기준)이 계속해서 6개월 이상인 경우 가능",
+        "supports": [
+          "eligibility.single_householder_min_age"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030601.jsp",
+        "section": "신혼부부전용 구입자금 대출대상 9 — 기금의 생애최초 정의 준용",
+        "quote": "9. (생애최초주택구입자) 세대주를 포함한 세대원 전원이 최초로 주택을 구입하는 자로 기금대출(최초주택구입·중도금 대출)을 이용한 이력(상환 포함)이 없는 경우",
+        "supports": [
+          "eligibility.first_time_buyer_required"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출대상 5. 소득",
+        "quote": "5. (소득) 대출신청인과 배우자의 합산 총소득이 연간 6천만원 이하",
+        "supports": [
+          "income.basis"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출대상 6. 자산",
+        "quote": "6. (자산) 대출신청인 및 배우자의 합산 순자산 가액이 통계청에서 발표하는 최근년도 가계금융복지조사의 ‘소득 5분위별 자산 및 부채현황’ 중 소득 4분위 전체가구 평균값 이하(십만원 단위에서 반올림)인 자",
+        "supports": [
+          "net_assets.basis"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출대상 6. 자산",
+        "quote": "2026년도 기준 5.11억원",
+        "supports": [
+          "net_assets.basis_year"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대상주택",
+        "quote": "① 공부상 주거 전용면적이 85㎡(수도권을 제외한 도시지역이 아닌 읍 또는 면 지역 100㎡) 이하 주택으로",
+        "supports": [
+          "house.area_max_m2",
+          "house.allowed_types"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 2",
+        "quote": "2. 매매(분양)가격 이내로 하되, 대출총액은 (본건 내집마련 디딤돌 대출 + 국민주택건설자금 + 중도금대출 + 기금대출)은 매매가격 초과 불가",
+        "supports": [
+          "limit.capped_by_purchase_price"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 1 DTI",
+        "quote": "- DTI : 60% 이내",
+        "supports": [
+          "ltv_dti.dti_pct"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "우대 상한·하한",
+        "quote": "※ 우대금리 적용 후 최종금리가 연 1.5% 미만인 경우에는 연 1.5%로 적용(단, 우대금리 적용 상한은 0.5%p로 하되, 다자녀가구는 0.7%p로 한다.)",
+        "supports": [
+          "rates.preferential_cap_pctp",
+          "rates.floor_pct"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 3",
+        "quote": "3. 대출금액 = [(담보주택 평가액 × LTV) – 선순위채권 – 임대보증금 및 최우선변제소액임차보증금]",
+        "supports": [
+          "formula"
+        ]
+      }
+    ],
+    "unsupported_fields": {
+      "eligibility.first_time_buyer_required": "디딤돌 일반 페이지에 생애최초 정의 문장이 없어 같은 기금의 신혼부부전용 구입자금 페이지 정의를 준용(신뢰도 중)",
+      "eligibility.marital_status": "혼인 요건이 없다는 뜻(원문에 혼인 조건 문장이 없음 — 부재는 인용할 수 없어 해석으로 둠)"
+    },
+    "confidence": "상",
+    "notes": "필드가 생략된 항목(세대주·중복대출 등)은 didimdol_general과 같다."
+  },
+  {
+    "id": "didimdol_newlywed",
+    "family": "didimdol",
+    "name": "내집마련 디딤돌대출 (신혼가구)",
+    "agency": "국토교통부 주택도시기금 (수탁은행 취급)",
+    "category": "purchase",
+    "effective_date": "2026-10-19",
+    "checked_at": "2026-11-30",
+    "eligibility": {
+      "marital_status": "married_or_engaged",
+      "newlywed_marriage_years_max": 7,
+      "engaged_window_months": 3,
+      "engaged_window_anchor": "대출 접수일(결혼예정일이 접수일로부터 3개월 이내)",
+      "householder_required": true,
+      "homeless_household_required": true,
+      "first_time_buyer_required": false,
+      "applicant_must_be_buyer_when_exception": true
+    },
+    "income": {
+      "basis": "couple_combined",
+      "income_couple_max": 8500,
+      "income_applicant_exception_max": 6000,
+      "exception_requires": "newlywed",
+      "exception_dti_basis": "applicant_only",
+      "exception_rate_rule": "만기별 최고금리 + 0.3%p",
+      "exception_rate_add_pctp": 0.3,
+      "exception_net_assets_basis": "couple_combined"
+    },
+    "net_assets": {
+      "net_assets_max": 51100,
+      "basis_year": 2026,
+      "basis": "couple_combined"
+    },
+    "house": {
+      "allowed_types": [
+        "apartment",
+        "villa",
+        "multi_household",
+        "detached"
+      ],
+      "officetel_allowed": false,
+      "area_max_m2": 85,
+      "value_max": 60000,
+      "value_basis": "담보주택 평가액"
+    },
+    "limit": {
+      "limit_max": 32000,
+      "limit_max_pre_20250627_contract": 40000,
+      "capped_by_purchase_price": true
+    },
+    "ltv_dti": {
+      "ltv_pct": 70,
+      "ltv_pct_if_first_time": 80,
+      "ltv_pct_if_first_time_capital_or_regulated": 70,
+      "dti_pct": 60
+    },
+    "formula": "didimdol_general과 같음. 1인 소득 특례 적용자는 DTI를 신청인 1인 소득·부채로만 산정",
+    "rates": {
+      "grid_ref": "didimdol_general.rates.grid",
+      "newlywed_pref_pctp": 0.2,
+      "newlywed_and_first_time_stack": false,
+      "preferential_cap_pctp": 0.5,
+      "floor_pct": 1.5
+    },
+    "exclusions": [
+      "didimdol_general.exclusions와 같음",
+      "1인 소득 특례 적용 시 특례 적용자(대출신청인)가 매수인이 아니면 불가"
+    ],
+    "sources": [
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출대상 5. 소득",
+        "quote": "단, 부부합산 총 소득이 연간 8.5천만원을 초과하는 신혼가구는 부부 중 1인(대출신청인)의 소득이 연간 6천만원 이하인 경우 대출 가능",
+        "supports": [
+          "income.income_couple_max",
+          "income.income_applicant_exception_max",
+          "income.exception_requires"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP08/FP0804/FP080402.jsp",
+        "section": "공지 136 「기금대출 신혼부부 소득요건 합리화 관련 안내」(2026.10.16)",
+        "quote": "- 혼인관계증명서상 혼인 신고일이 접수일로부터 7년 이내인 가구 또는 결혼 예정일이 접수일로부터 3개월 이내인 자",
+        "supports": [
+          "eligibility.newlywed_marriage_years_max",
+          "eligibility.engaged_window_months",
+          "eligibility.engaged_window_anchor"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP08/FP0804/FP080402.jsp",
+        "section": "공지 136 기타 안내사항",
+        "quote": "ㅇ부부 중 1인 소득 적용자(대출신청인)가 매매계약의 매수인(디딤돌) 또는 임대차계약의 임차인(버팀목)인 경우에 한하여 대출 신청이 가능합니다.",
+        "supports": [
+          "eligibility.applicant_must_be_buyer_when_exception"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP08/FP0804/FP080402.jsp",
+        "section": "공지 136 기타 안내사항",
+        "quote": "ㅇ부부 중 1인의 소득을 기준으로 대출을 심사하더라도, 순자산은 부부합산 기준으로 심사하며, 금리 또한 부부 합산 연소득을 기준으로 산정합니다.",
+        "supports": [
+          "income.exception_net_assets_basis"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 1 단서",
+        "quote": "* 단, 신혼가구로서 부부 중 1인(대출신청인) 소득 적용자는 해당 1인의 소득·부채만을 기준으로 DTI 적용",
+        "supports": [
+          "income.exception_dti_basis",
+          "formula"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출금리",
+        "quote": "신혼부부 합산소득 연 8.5천만원 초과하나, 부부 중 1인(대출신청인) 소득이 연 6천만원 이하에 해당하여 대출신청하는 경우 만기별 최고금리에 0.3%p가산",
+        "supports": [
+          "income.exception_rate_rule",
+          "income.exception_rate_add_pctp"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대상주택",
+        "quote": "② 대출 접수일 현재 담보주택의 평가액이 5억원(신혼가구 또는 2자녀 이상 가구 6억원) 이하 인 주택",
+        "supports": [
+          "house.value_max",
+          "house.value_basis"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 1",
+        "quote": "1. 일반 2억원(생애최초 주택구입자 2.4억원, 신혼가구 또는 2자녀 이상 가구 3.2억원) 이내",
+        "supports": [
+          "limit.limit_max"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 1 단서",
+        "quote": "* 단, ‘25.6.27. 이전 계약 체결 건은 일반 2.5억원(생애최초 주택구입자 3억원 이내, 신혼가구 또는 2자녀 이상 가구 4억원) 이내 적용",
+        "supports": [
+          "limit.limit_max_pre_20250627_contract"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 1 LTV",
+        "quote": "- LTV : 70%(생애최초 주택구입자 LTV 80%. 단, 수도권·규제지역 소재 주택은 LTV 70%, 토지임대부 분양주택은 LTV 60%) 이내",
+        "supports": [
+          "ltv_dti.ltv_pct",
+          "ltv_dti.ltv_pct_if_first_time",
+          "ltv_dti.ltv_pct_if_first_time_capital_or_regulated"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "금리우대(중복 적용 불가)",
+        "quote": "④ 신혼가구 연 0.2%p (대출실행일로부터 최대 5년 적용) ⑤ 생애최초주택구입자 연 0.2%p (대출실행일로부터 최대 5년 적용)",
+        "supports": [
+          "rates.newlywed_pref_pctp",
+          "rates.newlywed_and_first_time_stack"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "상품 요약",
+        "quote": "대출대상 부부합산 연소득 6천만원 이하(생애최초 주택구입자, 2자녀이상 가구는 연소득 7천만원, 신혼가구는 연소득 8.5천만원 이하), 순자산가액 5.11억원 이하 무주택 세대주 (단, 신혼가구 연소득 8.5천만원 초과하나, 부부 중 1인(대출신청인)의 연소득이 6천만원 이하인 경우 대출가능)",
+        "supports": [
+          "eligibility.householder_required",
+          "eligibility.homeless_household_required",
+          "net_assets.net_assets_max"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출대상 5. 소득",
+        "quote": "5. (소득) 대출신청인과 배우자의 합산 총소득이 연간 6천만원 이하",
+        "supports": [
+          "income.basis"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출대상 6. 자산",
+        "quote": "6. (자산) 대출신청인 및 배우자의 합산 순자산 가액이 통계청에서 발표하는 최근년도 가계금융복지조사의 ‘소득 5분위별 자산 및 부채현황’ 중 소득 4분위 전체가구 평균값 이하(십만원 단위에서 반올림)인 자",
+        "supports": [
+          "net_assets.basis"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출대상 6. 자산",
+        "quote": "2026년도 기준 5.11억원",
+        "supports": [
+          "net_assets.basis_year"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대상주택",
+        "quote": "① 공부상 주거 전용면적이 85㎡(수도권을 제외한 도시지역이 아닌 읍 또는 면 지역 100㎡) 이하 주택으로",
+        "supports": [
+          "house.area_max_m2",
+          "house.allowed_types"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 2",
+        "quote": "2. 매매(분양)가격 이내로 하되, 대출총액은 (본건 내집마련 디딤돌 대출 + 국민주택건설자금 + 중도금대출 + 기금대출)은 매매가격 초과 불가",
+        "supports": [
+          "limit.capped_by_purchase_price"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 1 DTI",
+        "quote": "- DTI : 60% 이내",
+        "supports": [
+          "ltv_dti.dti_pct"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "우대 상한·하한",
+        "quote": "※ 우대금리 적용 후 최종금리가 연 1.5% 미만인 경우에는 연 1.5%로 적용(단, 우대금리 적용 상한은 0.5%p로 하되, 다자녀가구는 0.7%p로 한다.)",
+        "supports": [
+          "rates.preferential_cap_pctp",
+          "rates.floor_pct"
+        ]
+      }
+    ],
+    "unsupported_fields": {
+      "eligibility.first_time_buyer_required": "생애최초 요건이 없다는 뜻(해석)"
+    },
+    "confidence": "상",
+    "notes": "1인 특례 적용 시 금리: 상품 페이지는 '만기별 최고금리 + 0.3%p', 공지 본문은 '금리는 부부 합산 연소득 기준'이라 적었다. 합산이 8.5천을 넘는 경우에만 특례가 쓰이므로 결과는 같다(최고 구간 = 7~8.5천). 신혼이면서 생애최초이면 기금의 별도 상품 didimdol_newlywed_dedicated(금리 0.3%p 낮음)도 함께 판정한다."
+  },
+  {
+    "id": "didimdol_single",
+    "family": "didimdol",
+    "name": "내집마련 디딤돌대출 (만 30세 이상 미혼 단독세대주)",
+    "agency": "국토교통부 주택도시기금 (수탁은행 취급)",
+    "category": "purchase",
+    "effective_date": "2026-10-19",
+    "checked_at": "2026-11-30",
+    "eligibility": {
+      "marital_status": "single_only",
+      "single_householder_min_age": 30,
+      "single_definition": "가족관계증명서상 배우자가 없는 단독세대주(직계존속·미성년 형제자매 부양 6개월 미만 포함)",
+      "homeless_household_required": true
+    },
+    "income": {
+      "basis": "applicant",
+      "income_couple_max": 6000,
+      "income_couple_max_first_time": 7000
+    },
+    "net_assets": {
+      "net_assets_max": 51100,
+      "basis_year": 2026
+    },
+    "house": {
+      "allowed_types": [
+        "apartment",
+        "villa",
+        "multi_household",
+        "detached"
+      ],
+      "officetel_allowed": false,
+      "area_max_m2": 60,
+      "value_max": 30000,
+      "value_basis": "담보주택 평가액"
+    },
+    "limit": {
+      "limit_max": 15000,
+      "limit_max_first_time": 20000,
+      "capped_by_purchase_price": true
+    },
+    "ltv_dti": {
+      "ltv_pct": 70,
+      "ltv_pct_if_first_time_capital_or_regulated": 70,
+      "dti_pct": 60
+    },
+    "formula": "didimdol_general과 같음(한도·주택 제한만 이 항목 값)",
+    "rates": {
+      "grid_ref": "didimdol_general.rates.grid",
+      "first_time_pref_pctp": 0.2
+    },
+    "exclusions": [
+      "만 30세 미만 미혼세대주(직계존·비속 부양 6개월 이상 예외 제외)",
+      "전용 60㎡ 초과 또는 평가액 3억 초과 주택"
+    ],
+    "sources": [
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대상주택 ※ 만 30세 이상의 미혼단독세대주 대출",
+        "quote": "(대출대상자) 만 30세 이상의 미혼(가족관계증명서상 배우자가 없는 경우) 단독세대주(차주의 주민등록등본상 직계존속 또는 미성년 형제·자매 중 1인과의 부양기간(합가일 기준)이 계속해서 6개월 미만인 경우 포함)",
+        "supports": [
+          "eligibility.marital_status",
+          "eligibility.single_householder_min_age",
+          "eligibility.single_definition"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대상주택 ※ 미혼단독세대주",
+        "quote": "(대출대상주택) 성년인 주거전용면적 60㎡(수도권을 제외한 도시지역이 아닌 읍 또는 면지역은 70㎡)이하의 주택으로 대출접수일 현재 담보주택의 평가액이 3억원 이하인 주택",
+        "supports": [
+          "house.area_max_m2",
+          "house.value_max",
+          "house.value_basis"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대상주택 ※ 미혼단독세대주",
+        "quote": "(호당대출한도) 1.5억원 이내(생애최초 주택구입자 2억원 이내)",
+        "supports": [
+          "limit.limit_max",
+          "limit.limit_max_first_time"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출대상 2. 세대주 도움말",
+        "quote": "만 30세 미만 미혼세대주는 대출 제외. 단, 직계존·비속 중 1인 이상과 동일세대를 구성하고 주민등록등본상 부양기간(합가일 기준)이 계속해서 6개월 이상(직계비속은 부양기간 요건 제외)인 경우 가능",
+        "supports": [
+          "eligibility.homeless_household_required"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출대상 5. 소득",
+        "quote": "5. (소득) 대출신청인과 배우자의 합산 총소득이 연간 6천만원 이하",
+        "supports": [
+          "income.income_couple_max",
+          "income.basis"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출대상 5. 소득",
+        "quote": "생애최초주택구입자, 다자녀가구, 2자녀 가구는 연간 7천만원 이하",
+        "supports": [
+          "income.income_couple_max_first_time"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 1 LTV",
+        "quote": "- LTV : 70%(생애최초 주택구입자 LTV 80%. 단, 수도권·규제지역 소재 주택은 LTV 70%, 토지임대부 분양주택은 LTV 60%) 이내",
+        "supports": [
+          "ltv_dti.ltv_pct",
+          "ltv_dti.ltv_pct_if_first_time_capital_or_regulated",
+          "ltv_dti.dti_pct"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "자산",
+        "quote": "2026년도 기준 5.11억원",
+        "supports": [
+          "net_assets.net_assets_max",
+          "net_assets.basis_year"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대상주택 ※ 미혼단독세대주",
+        "quote": "(대출대상주택) 성년인 주거전용면적 60㎡(수도권을 제외한 도시지역이 아닌 읍 또는 면지역은 70㎡)이하의 주택으로 대출접수일 현재 담보주택의 평가액이 3억원 이하인 주택",
+        "supports": [
+          "house.allowed_types"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 2",
+        "quote": "2. 매매(분양)가격 이내로 하되, 대출총액은 (본건 내집마련 디딤돌 대출 + 국민주택건설자금 + 중도금대출 + 기금대출)은 매매가격 초과 불가",
+        "supports": [
+          "limit.capped_by_purchase_price"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "금리우대",
+        "quote": "⑤ 생애최초주택구입자 연 0.2%p (대출실행일로부터 최대 5년 적용)",
+        "supports": [
+          "rates.first_time_pref_pctp"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp",
+        "section": "대출한도 3",
+        "quote": "3. 대출금액 = [(담보주택 평가액 × LTV) – 선순위채권 – 임대보증금 및 최우선변제소액임차보증금]",
+        "supports": [
+          "formula"
+        ]
+      }
+    ],
+    "unsupported_fields": {},
+    "confidence": "상",
+    "notes": "기획서 T4(만 29세 미혼 단독세대주) 판정 근거. '만 30세'의 기준일은 '대출접수일 현재'(세대주 요건 문장)로 읽는다."
+  },
+  {
+    "id": "didimdol_newlywed_dedicated",
+    "family": "didimdol",
+    "name": "신혼부부전용 구입자금 (신혼 + 생애최초)",
+    "agency": "국토교통부 주택도시기금 (수탁은행 취급)",
+    "category": "purchase",
+    "effective_date": "2026-10-19",
+    "checked_at": "2026-11-30",
+    "eligibility": {
+      "marital_status": "married_or_engaged",
+      "newlywed_marriage_years_max": 7,
+      "engaged_window_months": 3,
+      "engaged_window_anchor": "대출 접수일",
+      "first_time_buyer_required": true,
+      "first_time_definition": "세대원 전원이 최초 주택 구입 + 기금 구입·중도금 대출 이용 이력(상환 포함) 없음",
+      "householder_required": true,
+      "single_householder_min_age": 30,
+      "homeless_household_required": true
+    },
+    "income": {
+      "basis": "couple_combined",
+      "income_couple_max": 8500,
+      "income_applicant_exception_max": 6000,
+      "exception_requires": "newlywed",
+      "exception_rate_add_pctp": 0.3
+    },
+    "net_assets": {
+      "net_assets_max": 51100,
+      "basis_year": 2026,
+      "basis": "couple_combined"
+    },
+    "house": {
+      "allowed_types": [
+        "apartment",
+        "villa",
+        "multi_household",
+        "detached"
+      ],
+      "officetel_allowed": false,
+      "area_max_m2": 85,
+      "value_max": 60000,
+      "value_basis": "담보주택 평가액"
+    },
+    "limit": {
+      "limit_max": 32000,
+      "limit_max_pre_20250627_contract": 40000,
+      "capped_by_purchase_price": true
+    },
+    "ltv_dti": {
+      "ltv_pct": 80,
+      "ltv_pct_capital_or_regulated": 70,
+      "dti_pct": 60
+    },
+    "formula": "대출가능액 = min(32000, 매매가, floor(평가액 × LTV) − 선순위채권 − 임대보증금 − 최우선변제소액임차보증금), DTI 60% 이내",
+    "rates": {
+      "grid": {
+        "row_axis": "부부합산 연소득 상한(만원, 이하)",
+        "rows": [
+          2000,
+          4000,
+          7000,
+          8500
+        ],
+        "col_axis": "대출기간(년)",
+        "cols": [
+          10,
+          15,
+          20,
+          30
+        ],
+        "values_pct": [
+          [
+            2.55,
+            2.65,
+            2.75,
+            2.8
+          ],
+          [
+            2.9,
+            3.0,
+            3.1,
+            3.15
+          ],
+          [
+            3.25,
+            3.35,
+            3.45,
+            3.5
+          ],
+          [
+            3.6,
+            3.7,
+            3.8,
+            3.85
+          ]
+        ]
+      },
+      "nonmetro_discount_pctp": 0.2,
+      "newlywed_or_first_time_pref": "없음(금리우대는 자녀 수만, 추가우대는 청약·전자계약 등)",
+      "preferential_cap_pctp": 0.5,
+      "floor_pct": 1.2
+    },
+    "exclusions": [
+      "미혼(결혼예정 3개월 밖)",
+      "생애최초 아님 또는 기금 구입·중도금대출 이용 이력",
+      "결혼예정자로 받은 뒤 3개월(사유서 6개월) 안에 배우자 등재 등본 미제출 시 기한이익상실"
+    ],
+    "sources": [
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030601.jsp",
+        "section": "상품 요약",
+        "quote": "대출대상 부부합산 연소득 8.5천만원 이하(부부합산 연소득 8.5천만원 초과하나, 부부 중 1인(대출신청인) 연소득이 6천만원 이하인 경우 포함), 순자산가액 5.11억원 이하 무주택 세대주",
+        "supports": [
+          "income.income_couple_max",
+          "income.income_applicant_exception_max",
+          "income.exception_requires",
+          "net_assets.net_assets_max",
+          "eligibility.homeless_household_required",
+          "eligibility.householder_required"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030601.jsp",
+        "section": "대출대상 8. 신혼가구",
+        "quote": "8. (신혼가구) 혼인관계증명서상 신청인과 그의 현재 배우자와의 혼인기간(동일한 배우자와 최초 혼인 후 재혼한 경우 최초 혼일일로부터)이 7년 이내인 가구 또는 3개월 이내 결혼을 예정하여 세대 구성이 예정된 가구",
+        "supports": [
+          "eligibility.marital_status",
+          "eligibility.newlywed_marriage_years_max",
+          "eligibility.engaged_window_months",
+          "eligibility.engaged_window_anchor"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030601.jsp",
+        "section": "대출대상 9. 생애최초주택구입자",
+        "quote": "9. (생애최초주택구입자) 세대주를 포함한 세대원 전원이 최초로 주택을 구입하는 자로 기금대출(최초주택구입·중도금 대출)을 이용한 이력(상환 포함)이 없는 경우",
+        "supports": [
+          "eligibility.first_time_buyer_required",
+          "eligibility.first_time_definition"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030601.jsp",
+        "section": "대출대상 2. 세대주",
+        "quote": "만 30세 미만 단독세대주는 대출 제외. 단, 민법상 미성년인 형제·자매 중 1인 이상과 동일세대를 구성하고 주민등록등본상 부양기간(합가일 기준)이 계속해서 6개월 이상인 경우 가능",
+        "supports": [
+          "eligibility.single_householder_min_age"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030601.jsp",
+        "section": "대상주택",
+        "quote": "주거 전용면적이 85㎡(수도권을 제외한 도시지역이 아닌 읍 또는 면 지역 100㎡) 이하 주택으로 대출 접수일 현재 담보주택의 평가액이 6억원 이하인 주택",
+        "supports": [
+          "house.area_max_m2",
+          "house.value_max",
+          "house.value_basis",
+          "house.allowed_types"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030601.jsp",
+        "section": "상품 요약",
+        "quote": "대출한도 최대 3.2억원 이내(LTV 80%, DTI 60% 이내. 단, 수도권·규제지역은 LTV 70% 적용)",
+        "supports": [
+          "limit.limit_max",
+          "ltv_dti.ltv_pct",
+          "ltv_dti.ltv_pct_capital_or_regulated",
+          "ltv_dti.dti_pct"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030601.jsp",
+        "section": "대출한도 단서",
+        "quote": "* 단, ‘25.6.27. 이전 계약 체결 건은 4억원 이내 적용",
+        "supports": [
+          "limit.limit_max_pre_20250627_contract"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030601.jsp",
+        "section": "대출한도 2·3",
+        "quote": "3. 대출금액 = [(담보주택 평가액 × LTV) – 선순위채권 – 임대보증금 및 최우선변제소액임차보증금]",
+        "supports": [
+          "formula",
+          "limit.capped_by_purchase_price"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/init/include/NewBabyGetInform.jsp",
+        "section": "금리표 응답(POST newBabyGetBuySelect=newMearryHouse&productgb=H, FP05030601 화면이 부르는 값)",
+        "quote": "{\"LOANRATE\" : \"2.55\",\"LOANRATE1\" : \"2.65\",\"LOANRATE2\" : \"2.75\",\"LOANRATE3\" : \"2.80\",\"LOANRATE4\" : \"2.90\",\"LOANRATE5\" : \"3.00\",\"LOANRATE6\" : \"3.10\",\"LOANRATE7\" : \"3.15\",\"LOANRATE8\" : \"3.25\",\"LOANRATE9\" : \"3.35\",\"LOANRATE10\" : \"3.45\",\"LOANRATE11\" : \"3.50\",\"LOANRATE12\" : \"3.60\",\"LOANRATE13\" : \"3.70\",\"LOANRATE14\" : \"3.80\",\"LOANRATE15\" : \"3.85\"",
+        "supports": [
+          "rates.grid"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030601.jsp",
+        "section": "상품 요약",
+        "quote": "대출금리 연 2.55% ∼ 연 3.85%",
+        "supports": [
+          "rates.nonmetro_discount_pctp"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030601.jsp",
+        "section": "금리우대",
+        "quote": "① 다자녀가구 연 0.7%p, 2자녀가구 연 0.5%p, 1자녀가구 연 0.3%p(단, 2025.3.24. 신규접수분부터는 자녀 1명당 5년간 적용하며 적용기간은 최대 15년 이내로 정함)",
+        "supports": [
+          "rates.newlywed_or_first_time_pref"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030601.jsp",
+        "section": "우대 상한·하한",
+        "quote": "※ 우대금리 적용 후 최종금리가 연 1.2% 미만인 경우에는 연 1.2%로 적용(단, 우대금리 적용 상한은 0.5%p로 하되, 다자녀가구는 0.7%p로 한다.)",
+        "supports": [
+          "rates.preferential_cap_pctp",
+          "rates.floor_pct"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030601.jsp",
+        "section": "대출금리 가산",
+        "quote": "신혼부부 합산소득 연 8.5천만원 초과하나, 부부 중 1인(대출신청인) 소득이 연 6천만원 이하에 해당하여 대출신청하는 경우 만기별 최고금리에 0.3%p가산",
+        "supports": [
+          "income.exception_rate_add_pctp"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030601.jsp",
+        "section": "대출대상 5. 소득",
+        "quote": "5. (소득) 대출신청인과 배우자의 합산 총소득이 연간 8.5천만원 이하인 자",
+        "supports": [
+          "income.basis"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030601.jsp",
+        "section": "대출대상 6. 자산",
+        "quote": "6. (자산) 대출신청인 및 배우자의 합산 순자산 가액이 통계청에서 발표하는 최근년도 가계금융복지조사의 ‘소득 5분위별 자산 및 부채현황’ 중 소득 4분위 전체가구 평균값 이하(십만원 단위에서 반올림)인 자",
+        "supports": [
+          "net_assets.basis"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030601.jsp",
+        "section": "대출대상 6. 자산",
+        "quote": "2026년도 기준 5.11억원",
+        "supports": [
+          "net_assets.basis_year"
+        ]
+      }
+    ],
+    "unsupported_fields": {
+      "rates.nonmetro_discount_pctp": "지방 0.2%p 인하 문장은 이 페이지에도 있으나 위 인용은 금리 범위 문장이라 직접 뒷받침이 약함(페이지 본문 '대출대상주택이 지방 소재인 경우 0.2%p 인하'와 동일 문구 존재)"
+    },
+    "confidence": "상",
+    "notes": "10-25 리서치에 없던 상품. 신혼이면서 생애최초인 가구에는 디딤돌 신혼(우대 0.2 적용 후) 보다 금리가 0.1%p 낮다(예: 4~7천·30년 3.50% vs 3.80−0.2=3.60%)."
+  },
+  {
+    "id": "bogeumjari",
+    "family": "bogeumjari",
+    "name": "보금자리론 (아낌e·u·t)",
+    "agency": "한국주택금융공사(HF)",
+    "category": "purchase",
+    "effective_date": "2026-11-09",
+    "checked_at": "2026-11-30",
+    "eligibility": {
+      "marital_status": "any",
+      "adult_required": true,
+      "age_max": null,
+      "house_count_rule": "본건 담보주택 제외 무주택 또는 1주택(일시적 2주택은 3년 내 처분 조건)",
+      "newlywed_marriage_years_max": 7,
+      "engaged_window_months": 3,
+      "engaged_window_anchor": "신청일(청첩장·예식장계약서상 결혼예정일이 신청일로부터 3개월 이내)",
+      "first_time_definition": "채무자와 배우자가 과거에 주택을 소유한 사실이 없는 자"
+    },
+    "income": {
+      "basis": "couple_combined (미혼은 본인)",
+      "income_couple_max": 7000,
+      "income_newlywed_max": 8500,
+      "income_one_child_max": 9000,
+      "income_multichild_max": 10000,
+      "income_applicant_exception_max": 7000,
+      "exception_requires": "newlywed"
+    },
+    "net_assets": {
+      "net_assets_max": null,
+      "basis_year": null
+    },
+    "house": {
+      "allowed_types": [
+        "apartment",
+        "villa",
+        "multi_household",
+        "detached"
+      ],
+      "officetel_allowed": false,
+      "area_max_m2": null,
+      "value_max": 60000,
+      "value_basis": "시세정보·감정평가액·매매가액 중 어느 하나라도 6억 초과면 불가",
+      "valuation_rule": "가격정보 → 공시가격 → 분양가액 → 감정평가액 순, 구입용도는 가격정보·분양가액 적용 시 매매가액과 비교해 낮은 금액"
+    },
+    "limit": {
+      "limit_max": 36000,
+      "limit_max_first_time": 42000,
+      "limit_max_multichild": 40000
+    },
+    "ltv_dti": {
+      "ltv_pct_apartment": 70,
+      "ltv_pct_other_housing": 65,
+      "regulated_area_deduction_pctp": 10,
+      "regulated_deduction_exempt": [
+        "생애최초",
+        "실수요자(구입용도·무주택·6억 이하·부부합산 7천 이하)",
+        "전세사기피해자등"
+      ],
+      "ltv_pct_first_time": 80,
+      "ltv_pct_first_time_capital_or_regulated": 70,
+      "dti_pct": 60,
+      "dti_regulated_deduction_pctp": 10,
+      "dsr_applies": false
+    },
+    "formula": "대출가능액 = min(상품 한도, floor(담보주택 평가액 × LTV) − 선순위·소액보증금, DTI 60% 한도). 생애최초는 제7장 LTV(아파트 70/기타 65) 초과분을 '생애최초 특례구입자금보증'으로 메워 수도권 70%까지",
+    "rates": {
+      "type": "대출 실행일부터 만기까지 고정",
+      "as_of": "2026-11 (2026-11-09 적용)",
+      "base_by_term_pct": {
+        "아낌e": {
+          "10": 5.0,
+          "15": 5.1,
+          "20": 5.15,
+          "30": 5.2,
+          "40": 5.25,
+          "50": 5.3
+        },
+        "u": {
+          "10": 5.1,
+          "15": 5.2,
+          "20": 5.25,
+          "30": 5.3,
+          "40": 5.35,
+          "50": 5.4
+        },
+        "t": {
+          "10": 5.1,
+          "15": 5.2,
+          "20": 5.25,
+          "30": 5.3,
+          "40": 5.35,
+          "50": 5.4
+        }
+      },
+      "regulated_area_surcharge_pctp": 0.2,
+      "preferential": [
+        {
+          "name": "신혼가구",
+          "pctp": 0.3,
+          "condition": "혼인신고 7년 이내(결혼예정 포함) + 부부합산 7천 이하(대출신청은 8.5천까지 가능하나 우대는 7천 이하만)",
+          "not_with": "신생아 출산가구"
+        },
+        {
+          "name": "저소득청년",
+          "pctp": 0.1,
+          "condition": "부부합산 7천 이하 + 만 40세 미만"
+        },
+        {
+          "name": "전자약정·전자등기(아낌e)",
+          "pctp": 0.1,
+          "note": "1.0%p 한도 밖에서 추가 중복"
+        }
+      ],
+      "preferential_cap_pctp": 1.0
+    },
+    "exclusions": [
+      "주거용 오피스텔·근린생활시설 등 공부상 주택 아닌 것",
+      "시세·감정가·매매가 중 하나라도 6억 초과",
+      "생애최초 LTV를 쓰려면 실행일 현재 임대차 없는 구입용도",
+      "수도권·규제지역 구입용도는 실행 후 6개월 내 전입(토지거래허가증 제출 시 면제)",
+      "민간임대주택특별법상 등록임대주택"
+    ],
+    "sources": [
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002",
+        "section": "신청 대상 > 소득요건",
+        "quote": "부부(미혼인 경우 본인)기준 연소득 7천만원 이하 [대출 신청일 기준 혼인 신고일이 7년 이내인 신혼부부(결혼예정자) 8천 5백만원 이하, 미성년 자녀 1자녀 9천만원 이하, 다자녀가구 1억원 이하]",
+        "supports": [
+          "income.basis",
+          "income.income_couple_max",
+          "income.income_newlywed_max",
+          "income.income_one_child_max",
+          "income.income_multichild_max",
+          "eligibility.newlywed_marriage_years_max"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002",
+        "section": "신청 대상 > 소득요건",
+        "quote": "신혼가구는 부부합산 소득기준을 초과하더라도 부부 중 1인(채무자)의 연소득이 70백만원 이하이면 소득요건을 충족한 것으로 간주(신혼소득특례자)",
+        "supports": [
+          "income.income_applicant_exception_max",
+          "income.exception_requires"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002",
+        "section": "신청 대상 > 연령",
+        "quote": "민법상 성년(연령은 민법에 따라 계산)",
+        "supports": [
+          "eligibility.adult_required",
+          "eligibility.age_max"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002",
+        "section": "신청 대상 > 주택 보유수",
+        "quote": "채무자와 배우자의 총 주택보유수가 본건 담보주택을 제외하고 무주택 또는 1주택",
+        "supports": [
+          "eligibility.house_count_rule"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002 (참고자료: 보금자리론 업무처리기준 01_06_01_260731.pdf, 제1장 용어 정의)",
+        "section": "신혼가구 정의 각주",
+        "quote": "* 청첩장 또는 예식장계약서 상 결혼예정일이 신청일로부터 3개월 이내인 가구 또는 “결혼예정사실 확인서”(서식17)를 제출하여 신청일로부터 3개월 이내 결혼예정임을 입증하는 가구",
+        "supports": [
+          "eligibility.engaged_window_months",
+          "eligibility.engaged_window_anchor"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002 (업무처리기준 제11장)",
+        "section": "생애최초 주택구입자 요건",
+        "quote": "1) 생애최초 주택구입자는 채무자와 배우자가 과거에 주택을 소유한 사실이 없는 자를 의미",
+        "supports": [
+          "eligibility.first_time_definition"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002",
+        "section": "신청 대상 > 대상 주택",
+        "quote": "구입용도의 경우 시세정보·감정평가액·매매가액(낙찰가액, 분양계약서상 실매매액 등 매수인이 실제 지급한 금액) 중 어느 하나라도 6억원을 초과하는 주택은 취급 불가",
+        "supports": [
+          "house.value_max",
+          "house.value_basis"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002",
+        "section": "신청 대상 > 대상 주택",
+        "quote": "아파트와 기타주택(연립·다세대·단독주택)으로 구분",
+        "supports": [
+          "house.allowed_types"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002 (업무처리기준 제7장 2. 담보주택의 유형)",
+        "section": "담보주택의 유형",
+        "quote": "(2) 공부상 주택이 아닌 경우(주거용 오피스텔, 근린생활시설, 숙박시설 등)는 취급불가",
+        "supports": [
+          "house.officetel_allowed"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002 (참고자료: 담보주택의 평가.PDF)",
+        "section": "담보주택의 평가 1)",
+        "quote": "다만, 구입용도인 경우 ‘가격정보’또는 ‘분양가액’적용 시 추가로 아래 2)에 따른 매매가액과 비교하여 낮은 금액을 담보주택 평가액으로 함",
+        "supports": [
+          "house.valuation_rule"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002",
+        "section": "대출한도",
+        "quote": "최대 3.6억원(다자녀가구 · 전세사기피해자 등 4억원, 생애최초 4.2억원). 단, 아래 LTV와 DTI 충족 필요",
+        "supports": [
+          "limit.limit_max",
+          "limit.limit_max_first_time",
+          "limit.limit_max_multichild"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002",
+        "section": "대출한도 > LTV",
+        "quote": "아파트기준 최대 70% (기타주택은 65% 이내) 다만, 담보주택 소재지가 규제지역인 경우, (또는) CB점수 271~614점 또는 MSS점수가 「MSS운영기준」에서 별도로 정하는 경우, (또는) 소득추정방법을 사용하는 경우 담보주택의 유형별로 10%p씩 차감하여 적용",
+        "supports": [
+          "ltv_dti.ltv_pct_apartment",
+          "ltv_dti.ltv_pct_other_housing",
+          "ltv_dti.regulated_area_deduction_pctp"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002",
+        "section": "대출한도 > LTV 참고",
+        "quote": "담보주택 소재지가 규제지역이더라도 생애최초, 실수요자(구입용도, 무주택, 주택 가격 6억 이하, 부부합산 연소득 7천만원 이하 모두 충족)인 경우 미차감",
+        "supports": [
+          "ltv_dti.regulated_deduction_exempt"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002 (업무처리기준 제11장 3. LTV)",
+        "section": "생애최초 LTV",
+        "quote": "□ 80% 이내. 다만, 담보주택이 수도권(서울특별시·인천광역시·경기도) 또는 규제지역에 소재하는 경우 70% 이내",
+        "supports": [
+          "ltv_dti.ltv_pct_first_time",
+          "ltv_dti.ltv_pct_first_time_capital_or_regulated"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002 (업무처리기준 제11장 3. LTV)",
+        "section": "생애최초 특례구입자금보증",
+        "quote": "(1) 제7장 1. LTV(담보인정비율)에 따른 LTV 초과 시 LTV 초과분 및 지역별 소액보증금에 대해 공사에서 구입자금보증에 관해 정한 내규에 따라 생애최초 특례구입자금보증을 적용",
+        "supports": [
+          "formula"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002",
+        "section": "대출한도 > DTI",
+        "quote": "최대 60%. 다만, 담보주택 소재지가 규제지역인 경우 10%p 차감하여 적용",
+        "supports": [
+          "ltv_dti.dti_pct",
+          "ltv_dti.dti_regulated_deduction_pctp"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002",
+        "section": "상품 요약",
+        "quote": "DSR 적용을 받지 않는 상품이에요.",
+        "supports": [
+          "ltv_dti.dsr_applies"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002",
+        "section": "상품구조 > 대출금리",
+        "quote": "아낌e-보금자리론 만기별 대출금리 (2026년 11월, 단위 : %). 40년, 50년은 특정요건 충족 필요 10년 15년 20년 30년 *40년 *50년 5 5.1 5.15 5.2 5.25 5.3",
+        "supports": [
+          "rates.base_by_term_pct",
+          "rates.as_of",
+          "rates.type"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002",
+        "section": "상품구조 > 대출금리",
+        "quote": "u-보금자리론 만기별 대출금리 (2026년 11월, 단위 : %). 40년, 50년은 특정요건 충족 필요 10년 15년 20년 30년 *40년 *50년 5.1 5.2 5.25 5.3 5.35 5.4",
+        "supports": [
+          "rates.base_by_term_pct"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002",
+        "section": "가산금리",
+        "quote": "신청일 기준 담보주택이 규제지역에 소재한 경우 0.2%p 가산금리 부과(다만, 전세사기피해자등에 해당하는 경우 제외)",
+        "supports": [
+          "rates.regulated_area_surcharge_pctp"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002",
+        "section": "우대금리",
+        "quote": "최대 1.0%p 한도로 중복적용 가능, 전자약정 및 전자등기 우대금리는 추가로 중복적용 가능",
+        "supports": [
+          "rates.preferential_cap_pctp"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002",
+        "section": "우대금리 > 저출생 해소 지원층 - 신혼가구",
+        "quote": "대출 신청일 기준 부부합산 연소득 7천만원 이하(우대금리 :7천만원 이하, 대출신청 : 8,500만원 이하)",
+        "supports": [
+          "rates.preferential"
+        ]
+      },
+      {
+        "url": "https://bank.hf.go.kr/IBMN01M002",
+        "section": "우대금리 > 저소득청년",
+        "quote": "대출 신청일 기준 연령 만 40세 미만",
+        "supports": [
+          "rates.preferential"
+        ]
+      },
+      {
+        "url": "https://newstomato.com/ReadNews.aspx?no=1319208",
+        "section": "언론(뉴스토마토) — 인상 적용일",
+        "quote": "한국주택금융공사(HF)는 오는 9일부터 아낌e-보금자리론 금리를 0.10%p 인상합니다.",
+        "supports": []
+      }
+    ],
+    "unsupported_fields": {
+      "net_assets.net_assets_max": "보금자리론은 순자산 요건 문장이 상품 안내에 없음 → null(요건 없음으로 읽음, 확인 필요)",
+      "house.area_max_m2": "면적 제한 문장 없음 → null",
+      "eligibility.marital_status": "혼인 요건이 없다는 뜻(원문에 혼인 조건 문장이 없음 — 부재는 인용할 수 없어 해석으로 둠)"
+    },
+    "confidence": "상",
+    "notes": "서울 빌라 생애최초는 기타주택 65%가 아니라 제11장(특례구입자금보증)으로 70%까지(10-25 리서치의 65%는 정정 대상). 다만 보증 승인이 전제라 판정 출력에 '보증 심사 필요'를 붙인다. 금리는 매월 공시가 바뀌므로 rates.as_of 기준월을 함께 보여 줄 것."
+  },
+  {
+    "id": "youth_future_bogeumjari",
+    "family": "bogeumjari",
+    "name": "청년미래보금자리론 (출시 전)",
+    "agency": "금융위원회·한국주택금융공사(예정)",
+    "category": "purchase",
+    "effective_date": null,
+    "checked_at": "2026-11-30",
+    "eligibility": {
+      "age_max": 39,
+      "first_time_buyer_required": true,
+      "status": "미출시(2027-01 잠정)"
+    },
+    "income": {
+      "basis": "본인(신혼부부는 부부 중 1인)",
+      "income_applicant_max": 7000
+    },
+    "net_assets": {
+      "net_assets_max": null
+    },
+    "house": {
+      "allowed_types": [
+        "non_apartment"
+      ],
+      "officetel_allowed": null,
+      "area_max_m2": 85,
+      "value_max": 40000
+    },
+    "limit": {
+      "limit_max": null
+    },
+    "ltv_dti": {
+      "ltv_pct_max": 80,
+      "ltv_pct_capital_or_regulated": null,
+      "dti_pct": null
+    },
+    "formula": null,
+    "rates": {
+      "base_pct": null
+    },
+    "exclusions": [
+      "아파트"
+    ],
+    "sources": [
+      {
+        "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148970085",
+        "section": "8·13 금융 종합대책 정책뉴스",
+        "quote": "· 청년 주거 지원 3종 세트를 출시합니다.(2027년 1월, 잠정)",
+        "supports": [
+          "eligibility.status"
+        ]
+      },
+      {
+        "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148970085",
+        "section": "8·13 금융 종합대책 정책뉴스",
+        "quote": "- 자가: 월세로 집 사는 청년미래보금자리론 신규 출시(연 3조 원, 2년 한시 공급)",
+        "supports": []
+      },
+      {
+        "url": "https://www.sidae.com/article/2026092109033787908",
+        "section": "언론(시대일보 2026-09-21, 2027 예산 보도)",
+        "quote": "생애 최초로 주택을 구입하는 만 39세 이하 청년이 대상이며 우선 4억원 이하·전용면적 85㎡ 이하 비아파트에 적용한다. 소득요건은 7000만원 이하로, 신혼부부는 부부 중 한 명을 기준으로 적용한다. 주택담보인정비율(LTV)은 최대 80%까지 인정한다.",
+        "supports": [
+          "eligibility.age_max",
+          "eligibility.first_time_buyer_required",
+          "house.value_max",
+          "house.area_max_m2",
+          "house.allowed_types",
+          "income.income_applicant_max",
+          "income.basis",
+          "ltv_dti.ltv_pct_max",
+          "exclusions"
+        ]
+      }
+    ],
+    "unsupported_fields": {
+      "limit.limit_max": "미정. HF 공식 상품안내 없음(2026-11-30 bank.hf.go.kr 상품 목록에 없음)",
+      "rates.base_pct": "미정. 보도는 '일반 보금자리론보다 최대 2.0%p 낮은 우대'·'3% 안팎 검토'(블로그·언론, 하)",
+      "ltv_dti.ltv_pct_capital_or_regulated": "서울·수도권에 80%가 그대로인지 미확정",
+      "house.officetel_allowed": "SBS Biz 제목은 '빌라·오피스텔', 본문·금융위 자료엔 오피스텔 명시 없음",
+      "ltv_dti.dti_pct": "미정"
+    },
+    "confidence": "확인 필요",
+    "notes": "판정 엔진은 이 항목을 '가능/불가'로 판정하지 말고 '출시 전(2027-01 잠정) — 확인 필요'만 낸다. 출시 공고가 나오면 HF 원문으로 교체."
+  },
+  {
+    "id": "beotimok",
+    "family": "beotimok",
+    "name": "버팀목전세자금 (일반)",
+    "agency": "국토교통부 주택도시기금 (수탁은행 취급)",
+    "category": "jeonse",
+    "effective_date": "2025-06-27",
+    "checked_at": "2026-11-30",
+    "eligibility": {
+      "marital_status": "any",
+      "householder_required": true,
+      "householder_includes_prospective": "대출실행일로부터 1개월 이내 세대분가·합가로 세대주 예정자 포함, 세대원이 대출접수일 현재 3개월 이내 결혼으로 세대주 예정이면 세대주로 간주",
+      "homeless_household_required": true,
+      "lease_contract_and_5pct_paid": true,
+      "not_in_public_rental": true,
+      "newlywed_definition_ref": "기금 공지 FAQ: 혼인신고 7년 이내 또는 결혼예정일 3개월 이내"
+    },
+    "income": {
+      "basis": "couple_combined",
+      "income_couple_max": 5000,
+      "income_couple_max_2child": 6000,
+      "income_couple_max_newlywed": 7500,
+      "income_applicant_exception_max": null
+    },
+    "net_assets": {
+      "net_assets_max": 34500,
+      "basis_year": 2026,
+      "basis": "couple_combined"
+    },
+    "house": {
+      "allowed_types": [
+        "apartment",
+        "villa",
+        "multi_household",
+        "detached",
+        "officetel_residential"
+      ],
+      "officetel_allowed": true,
+      "area_max_m2": 85,
+      "deposit_max_capital": 30000,
+      "deposit_max_capital_newlywed": 40000,
+      "deposit_max_nonmetro": 20000,
+      "deposit_max_nonmetro_newlywed": 30000
+    },
+    "limit": {
+      "limit_max_capital": 12000,
+      "limit_max_nonmetro": 8000,
+      "limit_max_capital_newlywed": 25000,
+      "limit_max_nonmetro_newlywed": 16000,
+      "ratio_pct": 70,
+      "ratio_pct_newlywed": 80
+    },
+    "ltv_dti": {
+      "ltv_pct": null,
+      "dti_pct": null,
+      "dsr_applies": null
+    },
+    "formula": "대출가능액 = min(호당한도, 전세금 × 대출비율, 보증기관(HF·HUG) 보증한도)",
+    "rates": {
+      "type": "변동(국토교통부 고시)",
+      "grid": {
+        "row_axis": "부부합산 연소득 상한(만원, 이하)",
+        "rows": [
+          2000,
+          4000,
+          6000,
+          7500
+        ],
+        "col_axis": "임차보증금 상한(만원, 이하; null=초과)",
+        "cols": [
+          5000,
+          10000,
+          null
+        ],
+        "values_pct": [
+          [
+            2.5,
+            2.6,
+            2.7
+          ],
+          [
+            2.7,
+            2.8,
+            2.9
+          ],
+          [
+            3.0,
+            3.1,
+            3.2
+          ],
+          [
+            3.3,
+            3.4,
+            3.5
+          ]
+        ]
+      },
+      "nonmetro_discount_pctp": 0.2,
+      "preferential_additional": [
+        {
+          "name": "부동산 전자계약",
+          "pctp": 0.1,
+          "until_application_date": "2026-12-31"
+        }
+      ],
+      "preferential_cap_pctp": 0.5,
+      "floor_pct": 1.0
+    },
+    "exclusions": [
+      "공공임대주택 입주 중",
+      "기금·은행재원 전세대출 또는 주택담보대출 이용 중",
+      "대출 후 주택 취득 시 상환"
+    ],
+    "sources": [
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp",
+        "section": "상품 요약",
+        "quote": "대출대상 부부합산 연소득 5천만원 이하, 순자산가액 3.45억원 이하 무주택 세대주",
+        "supports": [
+          "income.income_couple_max",
+          "net_assets.net_assets_max",
+          "eligibility.homeless_household_required",
+          "eligibility.householder_required"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp",
+        "section": "대출대상 4. 소득",
+        "quote": "4. (소득) 대출신청인과 배우자의 합산 총소득이 연간 5천만원 이하인 자, 단, 혁신도시 이전 공공기관 종사자, 타 지역으로 이주하는 재개발 구역내 세입자, 위험건축물 이주지원 대상자, 다자녀가구, 2자녀 가구인 경우 6천만원 이하, 신혼부부인 경우는 7.5천만원 이하인 자",
+        "supports": [
+          "income.basis",
+          "income.income_couple_max_2child",
+          "income.income_couple_max_newlywed",
+          "income.income_applicant_exception_max"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp",
+        "section": "대출대상 2. 세대주",
+        "quote": "2. (세대주) 대출접수일 현재 민법상 성년인 세대주(대출실행일로부터 1개월 이내에 세대분가 또는 세대합가로 인한 세대주 예정자 포함)",
+        "supports": [
+          "eligibility.householder_includes_prospective"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp",
+        "section": "세대주의 정의",
+        "quote": "2. 주민등록표상에 세대원으로 등록된 자가 대출접수일 현재 3개월 이내에 결혼으로 세대주로 예정된 자",
+        "supports": [
+          "eligibility.householder_includes_prospective"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp",
+        "section": "대출대상 1. 계약",
+        "quote": "1. (계약) 주택임대차계약을 체결하고 임차보증금의 5% 이상을 지불한 자",
+        "supports": [
+          "eligibility.lease_contract_and_5pct_paid"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp",
+        "section": "대출대상 7. 공공임대주택",
+        "quote": "7. (공공임대주택) 대출접수일 현재 공공임대주택에 입주하고 있는 경우 불가",
+        "supports": [
+          "eligibility.not_in_public_rental"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/cms/cwboard/skin/download.jsp?id=3&fileId=1800",
+        "section": "기금 공지 136 첨부 「신혼부부 소득요건 합리화 FAQ」 1번",
+        "quote": "☞대출신청일이 혼인신고일로부터 7년이내 또는 결혼예정일로부터 3개월 이내(결혼예정자)인 경우를 말합니다.",
+        "supports": [
+          "eligibility.newlywed_definition_ref"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp",
+        "section": "대출대상 5. 자산",
+        "quote": "2026년도 기준 3.45억원",
+        "supports": [
+          "net_assets.basis_year"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp",
+        "section": "대상주택 1. 임차 전용면적",
+        "quote": "임차 전용면적 85㎡ (수도권을 제외한 도시지역이 아닌 읍 또는 면지역은 100㎡) 이하 주택(주거용 오피스텔은 85㎡이하 포함) 및 채권양도협약기관 소유의 기숙사(호수가 구분되어 있고 전입신고가 가능한 경우에 한함)",
+        "supports": [
+          "house.allowed_types",
+          "house.officetel_allowed",
+          "house.area_max_m2"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp",
+        "section": "대상주택 2. 임차보증금",
+        "quote": "일반가구 : 수도권 3억원, 수도권외 2억원",
+        "supports": [
+          "house.deposit_max_capital",
+          "house.deposit_max_nonmetro"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp",
+        "section": "대상주택 2. 임차보증금",
+        "quote": "신혼가구 : 수도권 4억원, 수도권외 3억원",
+        "supports": [
+          "house.deposit_max_capital_newlywed",
+          "house.deposit_max_nonmetro_newlywed"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp",
+        "section": "대출한도 1. 호당대출한도",
+        "quote": "일반가구 : 수도권(서울,인천,경기) 1.2억원, 수도권 외 8천만원",
+        "supports": [
+          "limit.limit_max_capital",
+          "limit.limit_max_nonmetro"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp",
+        "section": "대출한도 1. 호당대출한도",
+        "quote": "신혼가구, 2자녀 이상 가구 : 수도권(서울,인천,경기) 2.5억원, 수도권 외 1.6억원",
+        "supports": [
+          "limit.limit_max_capital_newlywed",
+          "limit.limit_max_nonmetro_newlywed"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp",
+        "section": "대출한도 2. 소요자금에 대한 대출비율",
+        "quote": "일반가구 : 전세금액의 70% 이내",
+        "supports": [
+          "limit.ratio_pct",
+          "formula"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp",
+        "section": "대출한도 2. 소요자금에 대한 대출비율",
+        "quote": "신혼가구, 2자녀 이상 가구 : 전세금액의 80% 이내",
+        "supports": [
+          "limit.ratio_pct_newlywed"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/init/include/NewBabyGetInform.jsp",
+        "section": "금리표 응답(POST newBabyGetBuySelect=newMearryHouseRent&productgb=N, FP05020101 화면이 부르는 값). 행=소득 4구간, 열=보증금 5천 이하·5천~1억·1억 초과",
+        "quote": "{\"LOANRATE\" : \"2.5\",\"LOANRATE1\" : \"2.6\",\"LOANRATE2\" : \"2.7\",\"LOANRATE3\" : \"2.7\",\"LOANRATE4\" : \"2.8\",\"LOANRATE5\" : \"2.9\",\"LOANRATE6\" : \"3.0\",\"LOANRATE7\" : \"3.1\",\"LOANRATE8\" : \"3.2\",\"LOANRATE9\" : \"3.3\",\"LOANRATE10\" : \"3.4\",\"LOANRATE11\" : \"3.5\"",
+        "supports": [
+          "rates.grid",
+          "rates.type"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp",
+        "section": "대출금리",
+        "quote": "대출대상주택이 지방 소재인 경우 0.2%p 인하",
+        "supports": [
+          "rates.nonmetro_discount_pctp"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp",
+        "section": "추가우대금리",
+        "quote": "② 부동산 전자계약 체결(2026.12.31. 신규 접수분까지) 연 0.1%p (최초 대출기한 1회 적용)",
+        "supports": [
+          "rates.preferential_additional"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp",
+        "section": "우대 상한·하한",
+        "quote": "※ 우대금리 적용 후 최종금리가 연 1.0% 미만인 경우에는 연 1.0%로 적용(단, 우대금리 적용 상한은 0.5%p로 하되, 기초생활수급권자·차상위계층·한부모가구는 1.0%p, 다자녀가구는 0.7%p로 한다.)",
+        "supports": [
+          "rates.preferential_cap_pctp",
+          "rates.floor_pct"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020101.jsp",
+        "section": "대출대상 5. 자산",
+        "quote": "5. (자산) 대출신청인 및 배우자의 합산 순자산 가액이 통계청에서 발표하는 최근년도 가계금융복지조사의 ‘소득 5분위별 자산 및 부채현황’ 중 소득 3분위 전체가구 평균값 이하(십만원 단위에서 반올림)인 자",
+        "supports": [
+          "net_assets.basis"
+        ]
+      }
+    ],
+    "unsupported_fields": {
+      "ltv_dti.ltv_pct": "전세대출이라 해당 없음",
+      "ltv_dti.dti_pct": "해당 없음(보증기관 한도로 갈음)",
+      "ltv_dti.dsr_applies": "버팀목 페이지에 DSR 언급 없음. 무주택자 전세대출 DSR 미적용은 10·15 원문 p.11(10-25 리서치) — 이번에 재대조 안 함",
+      "eligibility.marital_status": "혼인 요건이 없다는 뜻(원문에 혼인 조건 문장이 없음 — 부재는 인용할 수 없어 해석으로 둠)"
+    },
+    "confidence": "상",
+    "notes": "결혼 페널티 완화(부부 중 1인 소득)는 버팀목 일반에는 반영되지 않았다(기금 공지 136의 표는 버팀목 중 '신혼부부 전용'만 7.5천/5천을 적음). 신혼가구 여부를 판정할 때는 신혼부부전용 전세(beotimok_newlywed)와 함께 비교한다."
+  },
+  {
+    "id": "beotimok_newlywed",
+    "family": "beotimok",
+    "name": "신혼부부전용 전세자금",
+    "agency": "국토교통부 주택도시기금 (수탁은행 취급)",
+    "category": "jeonse",
+    "effective_date": "2026-10-19",
+    "checked_at": "2026-11-30",
+    "eligibility": {
+      "marital_status": "married_or_engaged",
+      "newlywed_marriage_years_max": 7,
+      "engaged_window_months": 3,
+      "engaged_window_anchor": "대출 접수일(3개월 이내 결혼을 예정하여 세대 구성이 예정된 가구)",
+      "householder_required": true,
+      "homeless_household_required": true,
+      "lease_contract_and_5pct_paid": true,
+      "not_in_public_rental": true,
+      "applicant_must_be_tenant_when_exception": true
+    },
+    "income": {
+      "basis": "couple_combined",
+      "income_couple_max": 7500,
+      "income_applicant_exception_max": 5000,
+      "exception_requires": "newlywed",
+      "exception_rate_rule": "최초 신규 시에만 보증금별 최고금리 + 0.3%p",
+      "exception_rate_add_pctp": 0.3
+    },
+    "net_assets": {
+      "net_assets_max": 34500,
+      "basis_year": 2026,
+      "basis": "couple_combined"
+    },
+    "house": {
+      "allowed_types": [
+        "apartment",
+        "villa",
+        "multi_household",
+        "detached",
+        "officetel_residential"
+      ],
+      "officetel_allowed": true,
+      "area_max_m2": 85,
+      "deposit_max_capital": 40000,
+      "deposit_max_nonmetro": 30000
+    },
+    "limit": {
+      "limit_max_capital": 25000,
+      "limit_max_nonmetro": 16000,
+      "limit_max_capital_pre_20250627_contract": 30000,
+      "ratio_pct": 80
+    },
+    "ltv_dti": {
+      "ltv_pct": null,
+      "dti_pct": null
+    },
+    "formula": "대출가능액 = min(호당한도, 전세금 × 80%, 보증기관 보증한도)",
+    "rates": {
+      "type": "변동(국토교통부 고시)",
+      "grid": {
+        "row_axis": "부부합산 연소득 상한(만원, 이하)",
+        "rows": [
+          2000,
+          4000,
+          6000,
+          7500
+        ],
+        "col_axis": "임차보증금 상한(만원, 이하; null=초과)",
+        "cols": [
+          5000,
+          10000,
+          15000,
+          null
+        ],
+        "values_pct": [
+          [
+            1.9,
+            2.0,
+            2.1,
+            2.2
+          ],
+          [
+            2.2,
+            2.3,
+            2.4,
+            2.5
+          ],
+          [
+            2.6,
+            2.7,
+            2.8,
+            2.9
+          ],
+          [
+            3.0,
+            3.1,
+            3.2,
+            3.3
+          ]
+        ]
+      },
+      "nonmetro_discount_pctp": 0.2,
+      "preferential_additional": [
+        {
+          "name": "부동산 전자계약",
+          "pctp": 0.1,
+          "until_application_date": "2026-12-31"
+        }
+      ],
+      "preferential_cap_pctp": 0.5,
+      "floor_pct": 1.0
+    },
+    "exclusions": [
+      "결혼예정자로 받은 뒤 대출 후 3개월(사유서 시 실행일부터 최장 6개월) 안에 배우자 등재 등본 미제출 시 기한이익상실",
+      "공공임대 입주 중",
+      "기금·은행 전세대출·주담대 이용 중"
+    ],
+    "sources": [
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020401.jsp",
+        "section": "상품 요약",
+        "quote": "대출대상 부부합산 연소득 7.5천만원 이하(부부합산 연소득 7.5천만원 초과하나, 부부 중 1인(대출신청인) 연소득이 5천만원 이하인 경우 포함), 순자산가액 3.45억원 이하 무주택 세대주",
+        "supports": [
+          "income.basis",
+          "income.income_couple_max",
+          "income.income_applicant_exception_max",
+          "income.exception_requires",
+          "net_assets.net_assets_max",
+          "eligibility.homeless_household_required",
+          "eligibility.householder_required"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020401.jsp",
+        "section": "대출대상 8. 신혼가구",
+        "quote": "8. (신혼가구) 혼인관계증명서상 신청인과 그의 현재 배우자와의 혼인기간(동일한 배우자와 최초 혼인 후 재혼한 경우 최초 혼일일로부터)이 7년 이내인 가구 또는 3개월 이내 결혼을 예정하여 세대 구성이 예정된 가구",
+        "supports": [
+          "eligibility.marital_status",
+          "eligibility.newlywed_marriage_years_max",
+          "eligibility.engaged_window_months",
+          "eligibility.engaged_window_anchor"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP08/FP0804/FP080402.jsp",
+        "section": "공지 136 기타 안내사항",
+        "quote": "ㅇ부부 중 1인 소득 적용자(대출신청인)가 매매계약의 매수인(디딤돌) 또는 임대차계약의 임차인(버팀목)인 경우에 한하여 대출 신청이 가능합니다.",
+        "supports": [
+          "eligibility.applicant_must_be_tenant_when_exception"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020401.jsp",
+        "section": "대출대상 1·7",
+        "quote": "1. (계약) 주택임대차계약을 체결하고 임차보증금의 5% 이상을 지불한 자",
+        "supports": [
+          "eligibility.lease_contract_and_5pct_paid"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020401.jsp",
+        "section": "대출대상 7",
+        "quote": "7. (공공임대주택) 대출접수일 현재 공공임대주택에 입주하고 있는 경우 불가",
+        "supports": [
+          "eligibility.not_in_public_rental"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020401.jsp",
+        "section": "대출대상 5. 자산",
+        "quote": "2026년도 기준 3.45억원",
+        "supports": [
+          "net_assets.basis_year"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020401.jsp",
+        "section": "대상주택 1",
+        "quote": "임차 전용면적 85㎡ (수도권을 제외한 도시지역이 아닌 읍 또는 면지역은 100㎡) 이하 주택(주거용 오피스텔은 85㎡이하 포함) 및 채권양도협약기관 소유의 기숙사(호수가 구분되어 있고 전입신고가 가능한 경우에 한함)",
+        "supports": [
+          "house.allowed_types",
+          "house.officetel_allowed",
+          "house.area_max_m2"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020401.jsp",
+        "section": "대상주택 2. 임차보증금",
+        "quote": "수도권 4억원, 수도권 외 3억원",
+        "supports": [
+          "house.deposit_max_capital",
+          "house.deposit_max_nonmetro"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020401.jsp",
+        "section": "상품 요약",
+        "quote": "대출한도 수도권 2.5억원, 수도권 외 1.6억원 이내(임차보증금의 80% 이내)",
+        "supports": [
+          "limit.limit_max_capital",
+          "limit.limit_max_nonmetro",
+          "limit.ratio_pct",
+          "formula"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020401.jsp",
+        "section": "대출한도 단서",
+        "quote": "* 단, ‘25.6.27. 이전 계약 체결 건은 수도권 3억원, 수도권 외 2억원 이내 적용",
+        "supports": [
+          "limit.limit_max_capital_pre_20250627_contract"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/init/include/NewBabyGetInform.jsp",
+        "section": "금리표 응답(POST newBabyGetBuySelect=newMearryHouseRent&productgb=Y, FP05020401 화면이 부르는 값). 행=소득 4구간, 열=보증금 5천 이하·5천~1억·1억~1.5억·1.5억 초과",
+        "quote": "{\"LOANRATE\" : \"1.9\",\"LOANRATE1\" : \"2.0\",\"LOANRATE2\" : \"2.1\",\"LOANRATE3\" : \"2.2\",\"LOANRATE4\" : \"2.2\",\"LOANRATE5\" : \"2.3\",\"LOANRATE6\" : \"2.4\",\"LOANRATE7\" : \"2.5\",\"LOANRATE8\" : \"2.6\",\"LOANRATE9\" : \"2.7\",\"LOANRATE10\" : \"2.8\",\"LOANRATE11\" : \"2.9\",\"LOANRATE12\" : \"3.0\",\"LOANRATE13\" : \"3.1\",\"LOANRATE14\" : \"3.2\",\"LOANRATE15\" : \"3.3\"",
+        "supports": [
+          "rates.grid",
+          "rates.type"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020401.jsp",
+        "section": "대출금리",
+        "quote": "신혼부부 합산소득 연 7.5천만원 초과하나, 부부 중 1인(대출신청인) 소득이 연 5천만원 이하에 해당하는 경우 최초 신규시에만 보증금 별 최고금리에 0.3% 가산",
+        "supports": [
+          "income.exception_rate_rule",
+          "income.exception_rate_add_pctp"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020401.jsp",
+        "section": "대출금리",
+        "quote": "대출대상주택이 지방 소재인 경우 0.2%p 인하",
+        "supports": [
+          "rates.nonmetro_discount_pctp"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020401.jsp",
+        "section": "추가우대금리",
+        "quote": "① 부동산 전자계약 체결(2026.12.31. 신규 접수분까지) 연 0.1%p (최초 대출기한 1회 적용)",
+        "supports": [
+          "rates.preferential_additional"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020401.jsp",
+        "section": "우대 상한·하한",
+        "quote": "※ 우대금리 적용 후 최종금리가 연 1.0% 미만인 경우에는 연 1.0%로 적용(단, 우대금리 적용 상한은 0.5%p로 하되, 다자녀가구는 0.7%p로 한다.)",
+        "supports": [
+          "rates.preferential_cap_pctp",
+          "rates.floor_pct"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020401.jsp",
+        "section": "대출대상 5. 자산",
+        "quote": "5. (자산) 대출신청인 및 배우자의 합산 순자산 가액이 통계청에서 발표하는 최근년도 가계금융복지조사의 ‘소득 5분위별 자산 및 부채현황’ 중 소득 3분위 전체가구 평균값 이하(십만원 단위에서 반올림)인 자",
+        "supports": [
+          "net_assets.basis"
+        ]
+      }
+    ],
+    "unsupported_fields": {
+      "ltv_dti.ltv_pct": "해당 없음",
+      "ltv_dti.dti_pct": "해당 없음"
+    },
+    "confidence": "상",
+    "notes": "8·13 보도의 '혼인 후 소득 초과 가산금리 0.3→0.15%p'는 2026-11-30 기금 페이지에 반영되지 않았다(여전히 0.3%). 기금 공지 FAQ 5번은 '최고 소득구간 금리에 0.3%p'로 적었다."
+  },
+  {
+    "id": "beotimok_youth",
+    "family": "beotimok",
+    "name": "청년전용 버팀목전세자금",
+    "agency": "국토교통부 주택도시기금 (수탁은행 취급)",
+    "category": "jeonse",
+    "effective_date": "2025-06-27",
+    "checked_at": "2026-11-30",
+    "eligibility": {
+      "marital_status": "any",
+      "age_min": 19,
+      "age_max": 34,
+      "age_max_extension": "중소·중견기업 재직 등 만 34세 이하는 병역기간만큼 연장, 최대 만 39세",
+      "householder_required": true,
+      "householder_includes_prospective": true,
+      "homeless_household_required": true,
+      "lease_contract_and_5pct_paid": true
+    },
+    "income": {
+      "basis": "couple_combined",
+      "income_couple_max": 5000,
+      "income_couple_max_2child": 6000,
+      "income_couple_max_newlywed": 7500
+    },
+    "net_assets": {
+      "net_assets_max": 34500,
+      "basis_year": 2026,
+      "basis": "couple_combined"
+    },
+    "house": {
+      "allowed_types": [
+        "apartment",
+        "villa",
+        "multi_household",
+        "detached",
+        "officetel_residential"
+      ],
+      "officetel_allowed": true,
+      "area_max_m2": 85,
+      "area_max_m2_single_under25": 60,
+      "deposit_max": 30000
+    },
+    "limit": {
+      "limit_max": 15000,
+      "limit_max_single_under25": 12000,
+      "limit_max_pre_20250627_contract": 20000,
+      "ratio_pct": 80
+    },
+    "ltv_dti": {
+      "ltv_pct": null,
+      "dti_pct": null
+    },
+    "formula": "대출가능액 = min(호당한도, 전세금 × 80%, 보증기관 보증한도)",
+    "rates": {
+      "type": "변동(국토교통부 고시)",
+      "by_income_pct": {
+        "2000": 2.2,
+        "4000": 2.5,
+        "6000": 2.9,
+        "7500": 3.3
+      },
+      "nonmetro_discount_pctp": 0.2,
+      "preferential_cap_pctp": 0.5,
+      "floor_pct": 1.0
+    },
+    "exclusions": [
+      "만 35세 이상(연장 예외 제외)",
+      "임차보증금 3억 초과"
+    ],
+    "sources": [
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp",
+        "section": "대출대상 2. 세대주",
+        "quote": "2. (세대주) 대출접수일 현재 만19세 이상 만34세 이하의 세대주(예비 세대주 포함)",
+        "supports": [
+          "eligibility.age_min",
+          "eligibility.age_max",
+          "eligibility.householder_required",
+          "eligibility.householder_includes_prospective"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp",
+        "section": "대출대상 2. 단서",
+        "quote": "단, 중소·중견기업(주택도시보증공사에서 연 1회 통보하는 사행성 영위 업종 또는 공기업, 지방공기업에 해당하는 경우 제외)에 취업 또는 중소기업진흥공단, 신용보증기금 및 기술보증기금의 창업 관련 보증 또는 자금 지원을 받고 있는 만 34세 이하인 자는 병역법에 따라 병역의무를 이행한 경우 병역 복무기간을 연장하되 최대 만 39세까지 연장 가능",
+        "supports": [
+          "eligibility.age_max_extension"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp",
+        "section": "대출대상 3·1",
+        "quote": "3. (무주택) 세대주를 포함한 세대원 전원이 무주택인 자",
+        "supports": [
+          "eligibility.homeless_household_required"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp",
+        "section": "대출대상 1. 계약",
+        "quote": "1. (계약) 주택임대차계약을 체결하고 임차보증금의 5% 이상을 지불한 자",
+        "supports": [
+          "eligibility.lease_contract_and_5pct_paid"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp",
+        "section": "대출대상 4. 소득",
+        "quote": "4. (소득) 대출신청인과 배우자의 합산 총소득이 5천만원 이하인 자, 단, 혁신도시 이전 공공기관 종사자, 타 지역으로 이주하는 재개발 구역내 세입자, 다자녀가구, 2자녀 가구인 경우 6천만원 이하, 신혼가구인 경우는 7.5천만원 이하인 자",
+        "supports": [
+          "income.basis",
+          "income.income_couple_max",
+          "income.income_couple_max_2child",
+          "income.income_couple_max_newlywed"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp",
+        "section": "상품 요약",
+        "quote": "대출대상 부부합산 연소득 5천만원 이하, 순자산가액 3.45억원 이하 무주택 세대주(예비세대주 포함)",
+        "supports": [
+          "net_assets.net_assets_max",
+          "net_assets.basis_year"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp",
+        "section": "대상주택 1",
+        "quote": "임차 전용면적 85㎡ 이하 주택(주거용 오피스텔 포함) 및 채권양도협약기관 소유의 기숙사(호수가 구분되어 있고 전입신고가 가능한 경우에 한함)",
+        "supports": [
+          "house.allowed_types",
+          "house.officetel_allowed",
+          "house.area_max_m2"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp",
+        "section": "대상주택 1 단서",
+        "quote": "(단, 만25세미만 단독세대주인 경우 60㎡ 이하 주택)",
+        "supports": [
+          "house.area_max_m2_single_under25"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp",
+        "section": "대상주택 2. 임차보증금 / 대출한도",
+        "quote": "대출한도 최대 1.5억원 이내(임차보증금의 80% 이내)",
+        "supports": [
+          "limit.limit_max",
+          "limit.ratio_pct",
+          "formula"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp",
+        "section": "대출한도 1. 호당대출한도",
+        "quote": "1.5억원(만 25세 미만 단독세대주인 경우 1.2억원) 이내",
+        "supports": [
+          "limit.limit_max_single_under25"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp",
+        "section": "대출한도 단서",
+        "quote": "* 단, ‘25.6.27. 이전 계약 체결 건은 2억원(만 25세 미만 단독세대주인 경우 1.5억원) 이내 적용",
+        "supports": [
+          "limit.limit_max_pre_20250627_contract"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp",
+        "section": "대상주택 2. 임차보증금",
+        "quote": "3억원 이하",
+        "supports": [
+          "house.deposit_max"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp",
+        "section": "대출금리 표(보증금 3억원 이하 단일 열)",
+        "quote": "대출금리 연 2.2%~3.3%",
+        "supports": [
+          "rates.by_income_pct",
+          "rates.type"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp",
+        "section": "대출금리 표 2~4천 행",
+        "quote": "연 2.5%",
+        "supports": [
+          "rates.by_income_pct"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp",
+        "section": "대출금리 표 4~6천 행",
+        "quote": "연 2.9%",
+        "supports": [
+          "rates.by_income_pct"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp",
+        "section": "대출금리",
+        "quote": "대출대상주택이 지방 소재인 경우 0.2%p 인하",
+        "supports": [
+          "rates.nonmetro_discount_pctp"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp",
+        "section": "우대 상한·하한",
+        "quote": "※ 우대금리 적용 후 최종금리가 연 1.0% 미만인 경우에는 연 1.0%로 적용(단, 우대금리 적용 상한은 0.5%p로 하되, 기초생활수급권자·차상위계층·한부모가구는 1.0%p, 다자녀가구는 0.7%p로 한다.",
+        "supports": [
+          "rates.preferential_cap_pctp",
+          "rates.floor_pct"
+        ]
+      },
+      {
+        "url": "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020301.jsp",
+        "section": "대출대상 5. 자산",
+        "quote": "5. (자산) 대출신청인 및 배우자의 합산 순자산 가액이 통계청에서 발표하는 최근년도 가계금융복지조사의 ‘소득 5분위별 자산 및 부채현황’ 중 소득 3분위 전체가구 평균값 이하(십만원 단위에서 반올림)인 자",
+        "supports": [
+          "net_assets.basis"
+        ]
+      }
+    ],
+    "unsupported_fields": {
+      "ltv_dti.ltv_pct": "해당 없음",
+      "ltv_dti.dti_pct": "해당 없음",
+      "eligibility.marital_status": "혼인 요건이 없다는 뜻(원문에 혼인 조건 문장이 없음 — 부재는 인용할 수 없어 해석으로 둠)"
+    },
+    "confidence": "상",
+    "notes": "10-25 리서치의 '2억(80%), 금리 2.2~3.3% 블로그(하)'는 정정: 6·27 이후 계약분 호당 1.5억, 금리표는 기금 원문. 나이 기준일은 '대출접수일 현재'."
+  },
+  {
+    "id": "seoul_newlywed_deposit_interest",
+    "family": "seoul",
+    "name": "서울시 신혼부부 임차보증금 이자지원",
+    "agency": "서울특별시 (협약은행: 국민·하나·신한, 보증: HF)",
+    "category": "subsidy",
+    "effective_date": "2025-11-20",
+    "checked_at": "2026-11-30",
+    "eligibility": {
+      "marital_status": "married_or_engaged",
+      "newlywed_marriage_years_max": 7,
+      "engaged_window_months": 6,
+      "engaged_window_anchor": "대출신청일(은행이 대출신청을 접수하고 보증서 발급신청한 날)부터 6개월 이내 결혼식 예정",
+      "seoul_resident_or_move_in_within_months": 1,
+      "homeless_both_required": true,
+      "householder_required": true,
+      "once_per_couple_lifetime": true,
+      "not_with_other_seoul_deposit_support_until_end": true
+    },
+    "income": {
+      "basis": "couple_combined",
+      "income_couple_max": 13000
+    },
+    "net_assets": {
+      "net_assets_max": null
+    },
+    "house": {
+      "location": "서울시 관내",
+      "allowed_types": [
+        "house",
+        "officetel_residential",
+        "elderly_welfare_housing_pre2008"
+      ],
+      "officetel_allowed": true,
+      "deposit_max": 70000,
+      "monthly_rent_conversion": "환산 임차보증금 = 보증금 + 월세 × 12 ÷ 전월세전환율(서울 최근 6개월 평균, 예시 5.5%)",
+      "excluded_types": [
+        "불법건축물",
+        "근린생활시설 등 주택 아닌 곳",
+        "공공주택사업자 공급 공공주택",
+        "다중주택(은행 내규상 어려움)"
+      ]
+    },
+    "limit": {
+      "limit_max": 30000,
+      "ratio_pct": 90,
+      "capped_by_hf_guarantee": true
+    },
+    "ltv_dti": {
+      "ltv_pct": null,
+      "dti_pct": null
+    },
+    "formula": "대출가능액 = min(30000, 임대차계약서상 보증금 × 90%, HF 보증서 발급 가능액). 본인부담금리 = 대출금리(신잔액 COFIX 6개월 + 1.45%) − 이자지원금리, 최저 1.0%",
+    "rates": {
+      "loan_rate_formula": "신 잔액기준 COFIX 6개월 + 가산 1.45%",
+      "subsidy_by_income_pct": {
+        "3000": 3.0,
+        "6000": 2.5,
+        "9000": 2.0,
+        "11000": 1.5,
+        "13000": 1.0
+      },
+      "extra_choose_one": [
+        {
+          "name": "6개월 이내 결혼예정 예비신혼부부(최초 대출 시만)",
+          "pctp": 0.2
+        },
+        {
+          "name": "1자녀",
+          "pctp": 0.5
+        },
+        {
+          "name": "2자녀",
+          "pctp": 1.0
+        },
+        {
+          "name": "3자녀 이상",
+          "pctp": 1.5
+        },
+        {
+          "name": "혼인 후 만 65세 이상 직계존속과 3년 이상 동거",
+          "pctp": 1.0
+        }
+      ],
+      "subsidy_max_pct": 4.5,
+      "borrower_floor_pct": 1.0,
+      "support_years_base": 4,
+      "support_years_max": 12
+    },
+    "exclusions": [
+      "역세권 2030청년주택 무이자대출 신청자·예정자(검색 요약, 원문 미대조)",
+      "자녀출산 무주택가구 주거비 지원 등 서울시 임차보증금 지원 수혜 중(종료 후 신청 가능)",
+      "예비신혼부부가 실행 후 6개월 내 혼인관계증명서 미제출 → 이자지원 중단·즉시 상환"
+    ],
+    "sources": [
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "서울특별시공고 제2025-3067호(2025.10.31) 2. 신청자격",
+        "quote": "ㅇ 대출신청일주1)로부터 혼인신고일 기준 7년 이내 신혼부부 혹은 6개월 이내 결혼식 예정인 예비신혼부부주2)",
+        "supports": [
+          "eligibility.marital_status",
+          "eligibility.newlywed_marriage_years_max",
+          "eligibility.engaged_window_months"
+        ]
+      },
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "2. 신청자격 주1)",
+        "quote": "주1) 대출신청일은 은행 담당자가 대출신청을 접수하고 보증서 발급신청 한 날을 의미하며, 증빙자료는 대출신청 시 은행 제출",
+        "supports": [
+          "eligibility.engaged_window_anchor"
+        ]
+      },
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "2. 신청자격",
+        "quote": "ㅇ 서울시민이거나 최초 대출 실행일 기준 1개월 이내 서울로 전입 예정인 자",
+        "supports": [
+          "eligibility.seoul_resident_or_move_in_within_months"
+        ]
+      },
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "2. 신청자격",
+        "quote": "ㅇ 부부합산 연소득 1억 3천만원 이하인 자",
+        "supports": [
+          "income.basis",
+          "income.income_couple_max"
+        ]
+      },
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "2. 신청자격",
+        "quote": "ㅇ 본인 및 배우자 무주택자주)",
+        "supports": [
+          "eligibility.homeless_both_required"
+        ]
+      },
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "2. 신청자격 ※",
+        "quote": "※ 대출명의자(=임대차계약서상 임차인=추천서 신청자)는 반드시 세대주 요건을 만족해야 하며",
+        "supports": [
+          "eligibility.householder_required"
+        ]
+      },
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "2. 신청자격 ※",
+        "quote": "※ 동 대출은 본인 및 배우자 모두 생애 최초 1회만 지원",
+        "supports": [
+          "eligibility.once_per_couple_lifetime"
+        ]
+      },
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "2. 신청자격 ※",
+        "quote": "※ 자녀출산 무주택가구 주거비 지원 등 서울시에서 시행하는 임차보증금 지원 관련 사업 수혜자(배우자 포함)는 수혜 종료 후 신청 가능",
+        "supports": [
+          "eligibility.not_with_other_seoul_deposit_support_until_end"
+        ]
+      },
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "대상주택",
+        "quote": "ㅇ 서울시 관내의 임차보증금 7억원 이하의 주택, 주거용 오피스텔 또는 노인복지주택주3)",
+        "supports": [
+          "house.location",
+          "house.allowed_types",
+          "house.officetel_allowed",
+          "house.deposit_max"
+        ]
+      },
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "대상주택",
+        "quote": "※ 환산 임차보증금(천원단위이하 절사) = 월세보증금 + (월세 × 12개월 ÷ 전월세 전환율주4))",
+        "supports": [
+          "house.monthly_rent_conversion"
+        ]
+      },
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "필독",
+        "quote": "* 건축물 대장상 불법건축물이거나 근린생활시설 등 주택이 아닌 곳은 지원 불가",
+        "supports": [
+          "house.excluded_types"
+        ]
+      },
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "3. 대출 및 이자지원 > 대출한도",
+        "quote": "ㅇ 최대 3억원 이내(임차보증금의 90% 이내)",
+        "supports": [
+          "limit.limit_max",
+          "limit.ratio_pct"
+        ]
+      },
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "3. 대출한도 ※",
+        "quote": "※ 단, 실제 대출가능금액은 연소득 등에 의한 한국주택금융공사 보증서 발급 가능 금액 이내이므로 협약은행 (국민, 하나, 신한은행)에서 사전상담 필요",
+        "supports": [
+          "limit.capped_by_hf_guarantee",
+          "formula"
+        ]
+      },
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "3. 대출금리",
+        "quote": "① 기준금리(신 잔액기준 COFIX 6개월)    ② 가산금리(1.45%)",
+        "supports": [
+          "rates.loan_rate_formula"
+        ]
+      },
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "3. 이자지원금리 표",
+        "quote": "0 ~ 3천만원 이하 3.0% 3천만원 초과 ~ 6천만원 이하 2.5% 6천만원 초과 ~ 9천만원 이하 2.0% 9천만원 초과 ~ 1억 1천만원 이하 1.5% 1억 1천만원 초과 ~ 1억 3천만원 이하 1.0%",
+        "supports": [
+          "rates.subsidy_by_income_pct"
+        ]
+      },
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "3. 이자지원금리",
+        "quote": "※ 본인 부담금리가 연 1.0% 이하인 경우 최저 연 1.0% 적용",
+        "supports": [
+          "rates.borrower_floor_pct"
+        ]
+      },
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "3. 이자지원금리",
+        "quote": "□ 이자지원금리: 최대 연 4.5% 이하",
+        "supports": [
+          "rates.subsidy_max_pct"
+        ]
+      },
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "3. 추가 이자지원금리",
+        "quote": "① 대출신청일로부터 6개월 이내 결혼예정 예비신혼부부 : 0.2%",
+        "supports": [
+          "rates.extra_choose_one"
+        ]
+      },
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "3. 이자지원 기간",
+        "quote": "□ 이자지원 기간 : 최장 12년 이내 (대출실행 이후 자녀 수 증가에 따라 차등)",
+        "supports": [
+          "rates.support_years_max"
+        ]
+      },
+      {
+        "url": "https://housing.seoul.go.kr/site/main/file/download/uu/3a3685f75408478690d2585147d8e8e4",
+        "section": "3. 이자지원 기간",
+        "quote": "ㅇ 기본지원은 2년+2년 이내 (기한연장 시 소득 등 기준 충족 시 연장가능)",
+        "supports": [
+          "rates.support_years_base"
+        ]
+      }
+    ],
+    "unsupported_fields": {
+      "net_assets.net_assets_max": "공고에 자산 요건 없음 → null",
+      "exclusions[0]": "역세권 2030청년주택 무이자대출 중복 금지는 WebSearch 요약에서만 확인(원문 미대조)"
+    },
+    "confidence": "상",
+    "notes": "서울주거포털 사업 페이지(sh01_0400800)가 링크한 공고문이 2025-10-31 변경공고(2025-11-20 시행)라 이를 현행으로 본다. 기금 전세대출(버팀목류)과는 같은 집에 둘 다 받을 수 없다(기금 중복대출 금지 문장: '은행재원 전세자금대출 ... 미이용자') — 판정은 '택1'로 낸다."
+  },
+  {
+    "id": "marriage_tax_credit",
+    "family": "tax",
+    "name": "혼인에 대한 세액공제 (조세특례제한법 제92조)",
+    "agency": "국세청 (법률: 조세특례제한법)",
+    "category": "tax",
+    "effective_date": "2026-09-18",
+    "checked_at": "2026-11-30",
+    "eligibility": {
+      "resident_required": true,
+      "marriage_registration_deadline": "2026-12-31",
+      "once_per_lifetime": true,
+      "per_person_credit": 50
+    },
+    "income": {
+      "basis": null,
+      "income_max": null
+    },
+    "net_assets": {
+      "net_assets_max": null
+    },
+    "house": {},
+    "limit": {
+      "credit_per_person": 50,
+      "credit_capped_by_computed_tax": true
+    },
+    "ltv_dti": {},
+    "formula": "공제액 = min(50만원, 혼인신고한 날이 속하는 과세기간의 종합소득산출세액) — 1인당, 부부 각자",
+    "rates": {},
+    "exclusions": [
+      "혼인신고 후 혼인 무효(제2항 신고 대상)",
+      "2027-01-01 이후 혼인신고(현행법 기준. 2026-12 국회 개정 여부 확인 필요)"
+    ],
+    "sources": [
+      {
+        "url": "https://www.law.go.kr/법령/조세특례제한법",
+        "section": "제92조 제1항 [시행 2026. 9. 18.] [법률 제21467호]",
+        "quote": "제92조(혼인에 대한 세액공제) ① 거주자가 2026년 12월 31일 이전에 혼인신고를 한 경우에는 1회(혼인신고 후 그 혼인이 무효가 되어 제2항에 따른 신고를 한 경우는 제외한다)에 한정하여 혼인신고를 한 날이 속하는 과세기간의 종합소득산출세액에서 50만원을 공제한다.",
+        "supports": [
+          "eligibility.resident_required",
+          "eligibility.marriage_registration_deadline",
+          "eligibility.once_per_lifetime",
+          "eligibility.per_person_credit",
+          "limit.credit_per_person",
+          "limit.credit_capped_by_computed_tax",
+          "formula"
+        ]
+      },
+      {
+        "url": "https://www.law.go.kr/법령/조세특례제한법시행령",
+        "section": "제94조 제3항 [시행 2026. 9. 18.]",
+        "quote": "③ 법 제92조제1항을 적용받으려는 사람은 다음 각 호의 구분에 따라 재정경제부령으로 정하는 신고서(이하 이 항에서 “신고서”라 한다)와 혼인관계증명서를 제출해야 한다.",
+        "supports": []
+      }
+    ],
+    "unsupported_fields": {
+      "income.income_max": "소득 요건 없음(조문에 없음) → null"
+    },
+    "confidence": "상",
+    "notes": "현행법(2026-11-30 law.go.kr)은 2026-12-31 이전 혼인신고분까지. 정부 2026 세제개편안은 폐지·재정지원 전환, 의원 연장안 발의(10-25 리서치, 언론 — 중). 2026-11-30까지 국회 의결 확인 못 함 → 2027 신고분은 '확인 필요'. 산출세액이 50만원보다 작으면 그만큼만 공제되는 것은 '산출세액에서 공제'의 해석(세액공제는 산출세액을 넘을 수 없음)."
+  },
+  {
+    "id": "first_home_acquisition_tax",
+    "family": "tax",
+    "name": "생애최초 주택 구입 취득세 감면 (지방세특례제한법 제36조의3)",
+    "agency": "지방자치단체(시·군·구) / 법률: 지방세특례제한법",
+    "category": "tax",
+    "effective_date": "2026-06-02",
+    "checked_at": "2026-11-30",
+    "eligibility": {
+      "first_time_both_spouses": true,
+      "korean_national_required": true,
+      "for_own_residence": true,
+      "paid_transfer_only": true,
+      "minor_excluded": true,
+      "acquisition_price_max": 120000,
+      "sunset_acquisition_date": "2028-12-31"
+    },
+    "income": {
+      "basis": null,
+      "income_max": null
+    },
+    "net_assets": {
+      "net_assets_max": null
+    },
+    "house": {
+      "house_definition": "지방세법 제11조제1항제8호의 주택(주택법상 주택으로 건축물대장·등기부에 주택으로 기재)",
+      "officetel_allowed": false,
+      "small_house_rule": "전용 60㎡ 이하 + 취득가 3억(수도권 6억) 이하 공동주택(아파트 제외)·도시형생활주택·다가구 호수, 또는 인구감소지역 주택",
+      "small_house_area_max_m2": 60,
+      "small_house_price_max_capital": 60000,
+      "small_house_price_max_nonmetro": 30000,
+      "small_house_excludes_apartment": true
+    },
+    "limit": {
+      "exemption_cap_small_house": 300,
+      "exemption_cap_other": 200,
+      "joint_purchase_total_cap_same": true
+    },
+    "ltv_dti": {},
+    "formula": "산출세액 = 취득가 × 표준세율(6억 이하 1%) [지방세법 제11조①8]. 감면액 = min(산출세액, 300 또는 200). 공동취득도 주택당 총 감면액 같은 한도",
+    "rates": {
+      "standard_rate_pct_upto_6eok": 1.0
+    },
+    "exclusions": [
+      "본인 또는 배우자가 주택을 소유한 적 있음(제3항 예외 제외)",
+      "취득가 12억 초과",
+      "부담부증여·상속 등 유상거래 아님",
+      "주거용 오피스텔(현행 '주택'에 미포함 — 2026 지방세제 개편안이 포함 추진, 국회 미확인)",
+      "취득일부터 3년 이내 매각·증여(배우자 지분 제외) 또는 다른 용도(임대 포함) 사용 시 추징"
+    ],
+    "sources": [
+      {
+        "url": "https://www.law.go.kr/법령/지방세특례제한법",
+        "section": "제36조의3 제1항 [시행 2026. 6. 2.]",
+        "quote": "주택 취득일 현재 본인(대한민국 국민으로 한정한다) 및 배우자(「가족관계의 등록 등에 관한 법률」에 따른 가족관계등록부에서 혼인이 확인되는 외국인 배우자를 포함한다. 이하 이 조 및 제36조의5에서 같다)가 주택(「지방세법」 제11조제1항제8호에 따른 주택을 말한다. 이하 이 조에서 같다)을 소유한 사실이 없는 경우로서 본인이 거주할 목적으로 「지방세법」 제10조의3에 따른 취득 당시의 가액(이하 이 조에서 “취득당시가액”이라 한다)이 12억원 이하인 주택을 유상거래(부담부증여는 제외한다)로 취득하는 경우에는 다음 각 호의 구분에 따라 2028년 12월 31일까지 지방세를 감면(이 경우 「지방세법」 제13조의2의 세율을 적용하지 아니한다)한다. 다만, 취득자가 미성년자인 경우는 제외한다.",
+        "supports": [
+          "eligibility.first_time_both_spouses",
+          "eligibility.korean_national_required",
+          "eligibility.for_own_residence",
+          "eligibility.paid_transfer_only",
+          "eligibility.minor_excluded",
+          "eligibility.acquisition_price_max",
+          "eligibility.sunset_acquisition_date",
+          "house.house_definition",
+          "house.officetel_allowed"
+        ]
+      },
+      {
+        "url": "https://www.law.go.kr/법령/지방세특례제한법",
+        "section": "제36조의3 제1항 제1호",
+        "quote": "1. 다음 각 목의 어느 하나에 해당하는 주택에 대해서는 「지방세법」 제11조제1항제8호의 세율을 적용하여 산출한 취득세액(이하 이 조에서 “산출세액”이라 한다)이 300만원 이하인 경우에는 취득세를 면제하고, 산출세액이 300만원을 초과하는 경우에는 산출세액에서 300만원을 공제한다.",
+        "supports": [
+          "limit.exemption_cap_small_house",
+          "formula"
+        ]
+      },
+      {
+        "url": "https://www.law.go.kr/법령/지방세특례제한법",
+        "section": "제36조의3 제1항 제1호 가목",
+        "quote": "가. 전용면적이 60제곱미터 이하이고 취득당시가액이 3억원(수도권은 6억원으로 한다) 이하인 공동주택(아파트는 제외한다)",
+        "supports": [
+          "house.small_house_rule",
+          "house.small_house_area_max_m2",
+          "house.small_house_price_max_capital",
+          "house.small_house_price_max_nonmetro",
+          "house.small_house_excludes_apartment"
+        ]
+      },
+      {
+        "url": "https://www.law.go.kr/법령/지방세특례제한법",
+        "section": "제36조의3 제1항 제2호",
+        "quote": "2. 제1호 외의 주택에 대해서는 산출세액이 200만원 이하인 경우에는 취득세를 면제하고, 산출세액이 200만원을 초과하는 경우에는 산출세액에서 200만원을 공제한다.",
+        "supports": [
+          "limit.exemption_cap_other"
+        ]
+      },
+      {
+        "url": "https://www.law.go.kr/법령/지방세특례제한법",
+        "section": "제36조의3 제2항",
+        "quote": "② 2인 이상이 공동으로 주택을 취득하는 경우에는 해당 주택에 대한 제1항제1호에 따른 총 감면액은 300만원 이하로 하고, 제1항제2호에 따른 총 감면액은 200만원 이하로 한다.",
+        "supports": [
+          "limit.joint_purchase_total_cap_same"
+        ]
+      },
+      {
+        "url": "https://www.law.go.kr/법령/지방세특례제한법",
+        "section": "제36조의3 제4항 <개정 2025. 12. 31.>",
+        "quote": "④ 제1항에 따라 취득세를 감면받은 사람이 해당 주택을 취득한 날[해당 주택을 취득한 사람이 「주택임대차보호법」 제3조제4항에 따라 임대인의 지위를 승계한 경우로서 해당 주택의 임대차계약(같은 법 제6조 및 제6조의3에 따라 임대차계약이 갱신된 경우를 포함한다)에 따른 임차인이 그 주택에 계속 거주하고 있는 경우(해당 주택의 취득일을 기준으로 남아 있는 임대차기간이 1년 이내인 경우로 한정한다)에는 그 임대차기간의 만료일]부터 3년 이내에 해당 주택을 매각ㆍ증여(배우자에게 지분을 매각ㆍ증여하는 경우는 제외한다)하거나 다른 용도(임대를 포함한다)로 사용하는 경우에는 감면된 취득세를 추징한다.",
+        "supports": [
+          "exclusions"
+        ]
+      },
+      {
+        "url": "https://www.law.go.kr/법령/지방세법",
+        "section": "제11조 제1항 제8호 가목 [시행 2026. 7. 1.]",
+        "quote": "가. 취득당시가액이 6억원 이하인 주택: 1천분의 10",
+        "supports": [
+          "rates.standard_rate_pct_upto_6eok"
+        ]
+      }
+    ],
+    "unsupported_fields": {},
+    "confidence": "상",
+    "notes": "10-25 리서치의 '3개월 안에 전입하지 않으면 추징'은 현행 제4항(2025-12-31 개정) 문구에 없다. 대신 일반 추징 조항 제178조①(취득일부터 1년 내 해당 용도 직접 사용 안 함 → 추징)이 생애최초에도 적용되는지는 '이 법에서 특별히 규정한 경우를 제외하고는' 해석 문제라 확인 필요. 2026 지방세제 개편안(40세 미만 300만원 한도, 주거용 오피스텔 포함, 소형주택 처분 후 1회 재감면)은 2026-11-30까지 국회 통과 확인 못 함 — 2027 취득분 판정 시 '확인 필요'. 지방교육세 동반 감면은 이번 원문 대조 범위 밖."
+  },
+  {
+    "id": "seoul_regulation_status",
+    "family": "regulation",
+    "name": "서울 규제 상태 중 정책상품 판정·한도에 쓰이는 것",
+    "agency": "국토교통부·금융위원회",
+    "category": "regulation",
+    "effective_date": "2025-10-16",
+    "checked_at": "2026-11-30",
+    "eligibility": {},
+    "income": {},
+    "net_assets": {},
+    "house": {
+      "seoul_regulated_area_all_25_gu": true,
+      "regulated_types": [
+        "조정대상지역",
+        "투기과열지구"
+      ],
+      "seoul_land_permit_area_targets": "아파트 및 동일단지 내 아파트 1개 동 이상 포함 연립·다세대",
+      "seoul_land_permit_area_end_date": null
+    },
+    "limit": {
+      "commercial_mortgage_cap_regulated": 60000,
+      "policy_loans_exempt_from_cap": true
+    },
+    "ltv_dti": {
+      "commercial_first_time_ltv_pct_regulated": 70,
+      "commercial_homeless_ltv_pct_regulated": 40,
+      "commercial_move_in_months": 6,
+      "didimdol_first_time_move_in_months": 1,
+      "policy_mortgage_unaffected_by_1015": true
+    },
+    "formula": null,
+    "rates": {},
+    "exclusions": [],
+    "sources": [
+      {
+        "url": "https://files-scs.pstatic.net/2025/10/15/8VWfsD447l/251015(석간)(안건)_주택시장_안정화_대책(주택정책과).pdf",
+        "section": "10·15 주택시장 안정화 대책 원문 p.4 조정대상지역·투기과열지구 지정",
+        "quote": "✓(서울) 全 지역(25개 자치구)",
+        "supports": [
+          "house.seoul_regulated_area_all_25_gu",
+          "house.regulated_types"
+        ]
+      },
+      {
+        "url": "https://files-scs.pstatic.net/2025/10/15/8VWfsD447l/251015(석간)(안건)_주택시장_안정화_대책(주택정책과).pdf",
+        "section": "참고2 규제지역 지정 시 주요 효과",
+        "quote": "- 생애최초 LTV 70% + 전입의무(6개월 이내)",
+        "supports": [
+          "ltv_dti.commercial_first_time_ltv_pct_regulated",
+          "ltv_dti.commercial_move_in_months"
+        ]
+      },
+      {
+        "url": "https://files-scs.pstatic.net/2025/10/15/8VWfsD447l/251015(석간)(안건)_주택시장_안정화_대책(주택정책과).pdf",
+        "section": "참고2",
+        "quote": "* 생애최초 디딤돌대출은 1개월 이내 전입의무 유지",
+        "supports": [
+          "ltv_dti.didimdol_first_time_move_in_months"
+        ]
+      },
+      {
+        "url": "https://files-scs.pstatic.net/2025/10/15/8VWfsD447l/251015(석간)(안건)_주택시장_안정화_대책(주택정책과).pdf",
+        "section": "참고2",
+        "quote": "- LTV : 무주택(처분조건부 1주택 포함) 40%, 유주택 0%",
+        "supports": [
+          "ltv_dti.commercial_homeless_ltv_pct_regulated"
+        ]
+      },
+      {
+        "url": "https://files-scs.pstatic.net/2025/10/15/8VWfsD447l/251015(석간)(안건)_주택시장_안정화_대책(주택정책과).pdf",
+        "section": "p.10 주택가격 수준에 따른 주담대 여신한도 차등화",
+        "quote": "□(현행) 금융회사가수도권․규제지역내에서취급하는주택구입목적주담대(정책대출예외)의최대한도를6억원으로제한",
+        "supports": [
+          "limit.commercial_mortgage_cap_regulated",
+          "limit.policy_loans_exempt_from_cap"
+        ]
+      },
+      {
+        "url": "https://files-scs.pstatic.net/2025/10/15/8VWfsD447l/251015(석간)(안건)_주택시장_안정화_대책(주택정책과).pdf",
+        "section": "토지거래허가구역 추가 지정",
+        "quote": "□ (허가대상) 허가구역소재“아파트*” 및“동일단지내아파트가1개동(棟)이상포함된연립·다세대주택”",
+        "supports": [
+          "house.seoul_land_permit_area_targets"
+        ]
+      },
+      {
+        "url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156722073",
+        "section": "10·15 부처 합동 브리핑 질의응답(신진창 금융위 금융정책국장)",
+        "quote": "그다음에 청년·신혼부부들의 경우에는 저희가 국토부와 금융위원회가 같이 함께 운영하고 있는 정책 모기지, 디딤돌대출, 보금자리론 이런 등이 있습니다. 어느 경우에도 이번 대출 규제 내용에 그런 부분에 제약을 주는 요소는 없습니다.",
+        "supports": [
+          "ltv_dti.policy_mortgage_unaffected_by_1015"
+        ]
+      }
+    ],
+    "unsupported_fields": {
+      "house.seoul_land_permit_area_end_date": "10-25 리서치는 2026-12-31 만료(상)로 적었으나 이번에 원문 재대조 못 함. 2027 재지정 여부 미발표(2026-11-30 검색)"
+    },
+    "confidence": "상",
+    "notes": "규제지역 지정은 보금자리론 금리(+0.2%p)·LTV/DTI 10%p 차감(생애최초·실수요자 제외) 판정에 쓰인다. 2026-11-30까지 서울 규제지역 해제 발표는 찾지 못했다(검색, 하). 상품별 LTV는 각 상품 항목 값이 우선한다(정책대출 예외)."
+  }
+]

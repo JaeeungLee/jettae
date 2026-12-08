@@ -1,0 +1,761 @@
+[
+ {
+  "name": "check_options",
+  "description": "신혼부부·결혼예정자가 받을 수 있는 정책대출(디딤돌·신혼부부전용 구입자금·보금자리론·버팀목·신혼부부전용 전세·청년전용 버팀목)·서울시 신혼부부 임차보증금 이자지원·세제 혜택(생애최초 취득세 감면·혼인세액공제)을 한 번에 판정한다. 상품마다 판정(가능/불가/확인 필요), 이유와 근거 source_id, 대출 한도와 한도를 묶는 요인, 금리, 세제 혜택액을 돌려준다. 사용자가 '뭐 받을 수 있어?', '얼마까지 빌려?', '금리는?'처럼 자격·한도·금리를 물으면 이 도구를 부른다. 입력에 없는 값은 비워 두면 도구가 가정(assumptions)이나 충족 전제(conditions)로 표시한다.",
+  "inputSchema": {
+   "properties": {
+    "transaction": {
+     "description": "purchase = 집 구입(매매), jeonse = 전세",
+     "enum": [
+      "purchase",
+      "jeonse"
+     ],
+     "title": "Transaction",
+     "type": "string"
+    },
+    "marital_status": {
+     "description": "married = 혼인신고 완료, engaged = 결혼 예정(혼인신고 전), single = 미혼(결혼 계획 없음)",
+     "enum": [
+      "married",
+      "engaged",
+      "single"
+     ],
+     "title": "Marital Status",
+     "type": "string"
+    },
+    "marriage_registration_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "혼인신고일(했거나 할 예정). YYYY-MM-DD, 날짜를 모르면 YYYY-MM 또는 YYYY",
+     "title": "Marriage Registration Date"
+    },
+    "wedding_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "예식일(결혼 예정일) YYYY-MM-DD",
+     "title": "Wedding Date"
+    },
+    "application_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "대출 신청(접수) 예정일 YYYY-MM-DD. 결혼예정 인정 기간·나이 판정의 기준. 없으면 basis_date",
+     "title": "Application Date"
+    },
+    "income_couple": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "부부합산 연소득(만원). 미혼이면 본인 연소득",
+     "title": "Income Couple"
+    },
+    "income_applicant": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "대출 신청인(매수인·임차인) 한 사람의 연소득(만원)",
+     "title": "Income Applicant"
+    },
+    "applicant_age": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "신청인의 신청일 기준 만 나이",
+     "title": "Applicant Age"
+    },
+    "net_assets": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "부부합산 순자산(만원)",
+     "title": "Net Assets"
+    },
+    "homeless": {
+     "default": true,
+     "description": "세대 전원 무주택이면 true",
+     "title": "Homeless",
+     "type": "boolean"
+    },
+    "first_time_buyer": {
+     "default": false,
+     "description": "부부 모두 주택을 소유한 적이 없으면(생애최초) true",
+     "title": "First Time Buyer",
+     "type": "boolean"
+    },
+    "house_type": {
+     "anyOf": [
+      {
+       "enum": [
+        "apartment",
+        "villa",
+        "multi_household",
+        "detached",
+        "officetel"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "apartment 아파트, villa 연립·다세대(빌라), multi_household 다가구, detached 단독, officetel 오피스텔",
+     "title": "House Type"
+    },
+    "price": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "매매가(만원, 구입일 때)",
+     "title": "Price"
+    },
+    "appraisal": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "담보주택 평가액·시세(만원, 구입일 때). 모르면 비운다(매매가로 본다)",
+     "title": "Appraisal"
+    },
+    "deposit": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "전세보증금(만원, 전세일 때)",
+     "title": "Deposit"
+    },
+    "area_m2": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "전용면적(㎡). 모르면 비운다(85㎡ 이하로 가정)",
+     "title": "Area M2"
+    },
+    "loan_years": {
+     "default": 30,
+     "description": "대출 기간(년). 기본 30",
+     "title": "Loan Years",
+     "type": "integer"
+    },
+    "basis_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "판정 기준일 YYYY-MM-DD. 비우면 오늘(한국 시간)",
+     "title": "Basis Date"
+    }
+   },
+   "required": [
+    "transaction",
+    "marital_status"
+   ],
+   "title": "check_optionsArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "compare_marriage_timing",
+  "description": "혼인신고를 대출 신청 '전에 할 때'와 '안 하고 결혼예정자로 신청할 때'를 같은 조건으로 나란히 비교한다. 상품별로 판정·한도·우대가 어떻게 달라지는지와 혼인세액공제 여부를 돌려준다. 사용자가 '혼인신고 언제 해야 해?', '12월에 할까 1월에 할까?', '신고 전이면 어떻게 돼?'라고 물으면 부른다. 입력은 check_options 와 같다(marital_status 는 두 경우를 도구가 만든다).",
+  "inputSchema": {
+   "properties": {
+    "transaction": {
+     "description": "purchase = 구입, jeonse = 전세",
+     "enum": [
+      "purchase",
+      "jeonse"
+     ],
+     "title": "Transaction",
+     "type": "string"
+    },
+    "wedding_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "예식일 YYYY-MM-DD",
+     "title": "Wedding Date"
+    },
+    "marriage_registration_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "혼인신고를 할 예정일(신고 '후' 칸에 쓴다). YYYY-MM-DD 또는 YYYY-MM, YYYY",
+     "title": "Marriage Registration Date"
+    },
+    "application_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "대출 신청 예정일 YYYY-MM-DD",
+     "title": "Application Date"
+    },
+    "income_couple": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "부부합산 연소득(만원)",
+     "title": "Income Couple"
+    },
+    "income_applicant": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "신청인 한 사람의 연소득(만원)",
+     "title": "Income Applicant"
+    },
+    "applicant_age": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "신청인 만 나이",
+     "title": "Applicant Age"
+    },
+    "net_assets": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "부부합산 순자산(만원)",
+     "title": "Net Assets"
+    },
+    "homeless": {
+     "default": true,
+     "description": "세대 전원 무주택이면 true",
+     "title": "Homeless",
+     "type": "boolean"
+    },
+    "first_time_buyer": {
+     "default": false,
+     "description": "생애최초면 true",
+     "title": "First Time Buyer",
+     "type": "boolean"
+    },
+    "house_type": {
+     "anyOf": [
+      {
+       "enum": [
+        "apartment",
+        "villa",
+        "multi_household",
+        "detached",
+        "officetel"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "주택 종류",
+     "title": "House Type"
+    },
+    "price": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "매매가(만원)",
+     "title": "Price"
+    },
+    "appraisal": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "평가액(만원)",
+     "title": "Appraisal"
+    },
+    "deposit": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "전세보증금(만원)",
+     "title": "Deposit"
+    },
+    "area_m2": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "전용면적(㎡)",
+     "title": "Area M2"
+    },
+    "loan_years": {
+     "default": 30,
+     "description": "대출 기간(년). 기본 30",
+     "title": "Loan Years",
+     "type": "integer"
+    },
+    "basis_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "기준일 YYYY-MM-DD. 비우면 오늘",
+     "title": "Basis Date"
+    }
+   },
+   "required": [
+    "transaction"
+   ],
+   "title": "compare_marriage_timingArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "build_plan",
+  "description": "고른 상품을 받기 위해 해야 할 일을 잔금일·예식일에서 거꾸로 세어 날짜표로 만든다(혼인신고 권장일, 대출·보증 신청 기간과 마감, 결혼예정자로 신청할 수 있는 창, 확정일자, 전입신고 법정 기한, 대항력 발생일, 서류 발급 시점 등). 경로가 둘이면(혼인신고 먼저 / 결혼예정자로 신청) 둘 다 준다. 기준일에 이미 지났거나 임박한 기한은 warnings 로 경고한다. 같은 조건이면 같은 계획 번호(plan_id)가 나온다. 사용자가 '언제 뭐 해야 해?', '일정 짜 줘'라고 하면 부른다.",
+  "inputSchema": {
+   "properties": {
+    "product_ids": {
+     "description": "상품 ID 목록. check_options 결과의 product_id 또는 list_programs 의 product_id 를 그대로 쓴다. 예: [\"beotimok_newlywed\"]",
+     "items": {
+      "type": "string"
+     },
+     "title": "Product Ids",
+     "type": "array"
+    },
+    "balance_date": {
+     "description": "잔금일 YYYY-MM-DD",
+     "title": "Balance Date",
+     "type": "string"
+    },
+    "wedding_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "예식일 YYYY-MM-DD",
+     "title": "Wedding Date"
+    },
+    "move_in_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "전입(이사)일 YYYY-MM-DD. 비우면 잔금일",
+     "title": "Move In Date"
+    },
+    "contract_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "계약일 YYYY-MM-DD. 모르면 비운다",
+     "title": "Contract Date"
+    },
+    "marriage_registration_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "혼인신고일(했거나 할 예정). YYYY-MM-DD 또는 YYYY-MM, YYYY",
+     "title": "Marriage Registration Date"
+    },
+    "basis_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "기준일 YYYY-MM-DD(기한 경고 기준). 비우면 오늘",
+     "title": "Basis Date"
+    }
+   },
+   "required": [
+    "product_ids",
+    "balance_date"
+   ],
+   "title": "build_planArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "make_calendar",
+  "description": "build_plan 과 같은 입력으로 만든 일정을 캘린더에 넣을 수 있게 한다: 일정마다 '구글 캘린더에 추가' 링크(누르면 일정이 채워진 화면이 열린다)와 .ics 캘린더 파일 내용(아이폰·갤럭시·아웃룩·구글 캘린더에서 가져오기, 하루 전 알림 포함)을 돌려준다. 일정 고유 ID(UID)가 계획 번호로 고정이라 같은 계획을 다시 가져와도 일정이 겹쳐 생기지 않는다. 사용자가 계획을 확인하고 '캘린더에 넣어 줘', '등록해 줘'라고 할 때만 부른다. path 는 build_plan 의 경로(A 또는 B).",
+  "inputSchema": {
+   "properties": {
+    "product_ids": {
+     "description": "상품 ID 목록. check_options 결과의 product_id 또는 list_programs 의 product_id 를 그대로 쓴다. 예: [\"beotimok_newlywed\"]",
+     "items": {
+      "type": "string"
+     },
+     "title": "Product Ids",
+     "type": "array"
+    },
+    "balance_date": {
+     "description": "잔금일 YYYY-MM-DD",
+     "title": "Balance Date",
+     "type": "string"
+    },
+    "wedding_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "예식일 YYYY-MM-DD",
+     "title": "Wedding Date"
+    },
+    "move_in_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "전입일 YYYY-MM-DD. 비우면 잔금일",
+     "title": "Move In Date"
+    },
+    "contract_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "계약일 YYYY-MM-DD",
+     "title": "Contract Date"
+    },
+    "marriage_registration_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "혼인신고일(예정)",
+     "title": "Marriage Registration Date"
+    },
+    "basis_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "기준일 YYYY-MM-DD. 비우면 오늘",
+     "title": "Basis Date"
+    },
+    "path": {
+     "default": "A",
+     "description": "build_plan 경로 이름. 기본 A",
+     "title": "Path",
+     "type": "string"
+    },
+    "remind_days_before": {
+     "default": 1,
+     "description": "며칠 전에 알림을 띄울지. 기본 1",
+     "maximum": 30,
+     "minimum": 0,
+     "title": "Remind Days Before",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "product_ids",
+    "balance_date"
+   ],
+   "title": "make_calendarArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "document_checklist",
+  "description": "고른 상품 신청에 필요한 서류 체크리스트: 서류 이름, 필요한 경우, 발급처, 유효기간, 신청일 기준 권장 발급 시점, 근거 source_id. 사용자가 '서류 뭐 떼야 해?', '준비물'을 물으면 부른다.",
+  "inputSchema": {
+   "properties": {
+    "product_ids": {
+     "description": "상품 ID 목록. check_options 결과의 product_id 또는 list_programs 의 product_id 를 그대로 쓴다. 예: [\"beotimok_newlywed\"]",
+     "items": {
+      "type": "string"
+     },
+     "title": "Product Ids",
+     "type": "array"
+    },
+    "marital_status": {
+     "anyOf": [
+      {
+       "enum": [
+        "married",
+        "engaged",
+        "single"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "혼인 상태(결혼예정자 서류가 다르다)",
+     "title": "Marital Status"
+    },
+    "application_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "대출 신청 예정일 YYYY-MM-DD(권장 발급일 계산)",
+     "title": "Application Date"
+    }
+   },
+   "required": [
+    "product_ids"
+   ],
+   "title": "document_checklistArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "get_source",
+  "description": "source_id 하나의 원문 근거를 돌려준다: 공식 페이지 URL, 위치, 원문 문장 그대로, 확인일. 사용자가 '근거는?', '어디에 나와?', '왜?'라고 물으면 판정·날짜에 붙은 source_id 로 부른다.",
+  "inputSchema": {
+   "properties": {
+    "source_id": {
+     "description": "예: didimdol_newlywed#3, dl_move_in_report, change#2",
+     "title": "Source Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "source_id"
+   ],
+   "title": "get_sourceArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "list_changes",
+  "description": "2025-06 이후 정책대출·지원·세제 규칙이 바뀐 기록을 최신순으로 돌려준다(날짜, 무엇이, 영향받는 상품, 원문). 사용자가 '바뀐 거 있어?', '요즘 달라진 것'을 물으면 부른다. since 를 주면 그 날짜 이후만.",
+  "inputSchema": {
+   "properties": {
+    "since": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "이 날짜(YYYY-MM-DD) 이후 변경만",
+     "title": "Since"
+    },
+    "product_ids": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "이 상품들에 영향 준 변경만",
+     "title": "Product Ids"
+    }
+   },
+   "title": "list_changesArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "list_programs",
+  "description": "제때가 판정할 수 있는 상품 목록(product_id·이름·종류·기관·운영 상태)과 다루는 범위, 범위 밖 질문의 문의처를 돌려준다. 목록에 없는 지원(예: 구청 자체 지원, 다른 시·도 사업)을 물으면 이 도구로 범위를 확인하고, 숫자를 지어내지 말고 문의처를 안내한다.",
+  "inputSchema": {
+   "properties": {},
+   "title": "list_programsArguments",
+   "type": "object"
+  }
+ }
+]
