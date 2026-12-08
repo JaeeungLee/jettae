@@ -23,11 +23,11 @@ HouseType = str        # "apartment" | "villa" | "multi_household" | "detached" 
 
 
 def _call(fn: Callable[[], dict]) -> dict:
-    """잘못된 입력은 예외 대신 {"error", "hint"}."""
+    """잘못된 입력은 예외 대신 {"error", "field", "hint"}. 입력값은 되돌려 넣지 않는다(필드 이름·형식 설명만)."""
     try:
         return fn()
     except InputError as e:
-        return {"error": e.error, "hint": e.hint}
+        return {"error": e.error, "field": e.field, "hint": e.hint}
 
 
 def check_options(

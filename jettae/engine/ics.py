@@ -51,16 +51,19 @@ def _ymd(d: dt.date) -> str:
 def make_calendar_core(product_ids, balance_date, wedding_date=None, move_in_date=None, contract_date=None,
                        marriage_registration_date=None, basis_date=None, path="A", remind_days_before=1) -> dict:
     if isinstance(remind_days_before, bool) or not isinstance(remind_days_before, int) or not 0 <= remind_days_before <= 30:
-        raise InputError(f"remind_days_before 가 잘못됐습니다: {remind_days_before!r}", "0~30 사이 정수(며칠 전 알림)")
+        raise InputError("remind_days_before 가 잘못됐습니다", "remind_days_before", "0~30 사이 정수(며칠 전 알림)")
     plan = build_plan_core(product_ids=product_ids, balance_date=balance_date, wedding_date=wedding_date,
                            move_in_date=move_in_date, contract_date=contract_date,
                            marriage_registration_date=marriage_registration_date, basis_date=basis_date)
+    if "error" in plan:
+        return plan
     paths = {p["path"]: p for p in plan["paths"]}
-    if path not in paths:
-        raise InputError(f"경로 {path!r} 가 이 계획에 없습니다.", f"이 계획의 경로: {', '.join(paths)}")
+    if not isinstance(path, str) or path not in paths:
+        raise InputError("이 계획에 없는 경로입니다", "path", "build_plan 결과의 paths[].path 값(A 또는 B)")
+    path = next(k for k in paths if k == path)  # 결과에는 계획이 만든 값(입력 문자열 아님)을 쓴다
     pid = plan["plan_id"]
     events, excluded = [], []
-    for it in paths[path]["items"]:
+    for idx, it in enumerate(paths[path]["items"]):
         url = _first_url(it["source_ids"])
         desc = f"제때 계획 {pid} · 경로 {path} {it['id']}" + (f" · 근거 {url}" if url else "")
         made = []
@@ -78,7 +81,10 @@ def make_calendar_core(product_ids, balance_date, wedding_date=None, move_in_dat
             d = dt.date.fromisoformat(date)
             gurl = (f"{GCAL}&text={quote(title, safe='')}&dates={_ymd(d)}/{_ymd(d + dt.timedelta(days=1))}"
                     f"&details={quote(desc, safe='')}")
-            events.append({"uid": uid, "title": title, "date": date, "description": desc, "google_calendar_url": gurl})
+            events.append((date, idx, len(events), {"uid": uid, "title": title, "date": date, "description": desc,
+                                                    "google_calendar_url": gurl}))
+    # 날짜순(같은 날이면 경로 안 항목 순서, 같은 항목이면 시작 → 마감) — ics VEVENT 도 같은 순서
+    events = [e[3] for e in sorted(events, key=lambda t: (t[0], t[1], t[2]))]
 
     stamp = dt.date.fromisoformat(plan["inputs"]["balance_date"]).strftime("%Y%m%dT000000Z")
     lines = [

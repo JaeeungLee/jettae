@@ -58,7 +58,7 @@ def test_t1_taxes_and_highlights():
     small = res(check_options(**dict(T1, area_m2=59)), "first_home_acquisition_tax")
     assert small["benefit"]["amount"] == 250
     big = res(check_options(**dict(T1, area_m2=84)), "first_home_acquisition_tax")
-    assert big["benefit"]["amount"] == 200 and "50 납부" in big["benefit"]["calc"]
+    assert big["benefit"]["amount"] == 200 and "50만 원 납부" in big["benefit"]["calc"]
     credit = res(out, "marriage_tax_credit")
     assert credit["verdict"] == "가능" and credit["benefit"]["amount"] == 50
     assert any("3.50%" in h and "신혼부부전용 구입자금" in h for h in out["highlights"])

@@ -6,11 +6,15 @@
 from __future__ import annotations
 
 import datetime as dt
-from dataclasses import dataclass, field
+import math
+import re
+from dataclasses import dataclass, field, replace
 from typing import Optional
 
 from . import loader
 from .contacts import ask
+from decimal import ROUND_HALF_UP, Decimal
+
 from .util import (
     InputError,
     add_months,
@@ -27,7 +31,15 @@ from .util import (
     pctp,
     r2,
     sort_sources,
+    won,
 )
+
+RATE_TABLE_MAX = 60000  # rates.standard_rate_pct_upto_6eok 의 '6억 이하'(만원) — 그 위 세율은 규칙표 범위 밖
+
+
+def man_round(n_won: int) -> int:
+    """원 → 만원(반올림)."""
+    return int((Decimal(n_won) / 10000).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 PURCHASE_ORDER = [
     "didimdol_general",
@@ -77,6 +89,15 @@ def src_any(*pairs: tuple[str, str]) -> str:
     raise KeyError(f"인용 없음: {pairs}")
 
 
+def src_quote(fld: str, must_contain: str, *pids: str) -> str:
+    """그 칸을 뒷받침한다고 표시된 인용 가운데 실제 문장에 must_contain 이 든 첫 인용(상품 순서대로)."""
+    for pid in pids:
+        for i, s in enumerate(loader.product(pid)["sources"], 1):
+            if fld in s.get("supports", []) and must_contain in (s.get("quote") or ""):
+                return f"{pid}#{i}"
+    raise KeyError(f"'{must_contain}' 를 담은 {fld} 인용 없음: {pids}")
+
+
 def change_sid(pid: str, keyword: str) -> str:
     """changes.json 에서 그 상품에 영향을 준, what 에 keyword 가 든 첫 기록의 source_id."""
     for i, ch in enumerate(loader.changes(), 1):
@@ -114,17 +135,17 @@ def _int(v, name, minimum=0):
     if v is None:
         return None
     if isinstance(v, bool) or not isinstance(v, (int, float)) or (isinstance(v, float) and not v.is_integer()):
-        raise InputError(f"{name} 는 만원 단위 정수여야 합니다: {v!r}", f"예: 2억 5천만 원 → {name}=25000")
+        raise InputError(f"{name} 는 만원 단위 정수여야 합니다", name, "금액 만원 정수(예: 2억 5천만 원 → 25000)")
     v = int(v)
     if v < minimum:
-        raise InputError(f"{name} 가 {minimum}보다 작습니다: {v}", f"{name} 를 0 이상의 만원 정수로 넣으세요.")
+        raise InputError(f"{name} 가 {minimum}보다 작습니다", name, f"{minimum} 이상의 정수")
     return v
 
 
 def _bool(v, name):
     if isinstance(v, bool):
         return v
-    raise InputError(f"{name} 는 true/false 여야 합니다: {v!r}", f"{name}=true 또는 false")
+    raise InputError(f"{name} 는 true/false 여야 합니다", name, "true 또는 false")
 
 
 def make_ctx(
@@ -148,23 +169,24 @@ def make_ctx(
     basis_date=None,
 ) -> Ctx:
     if transaction not in LOAN_CATEGORIES:
-        raise InputError(f"transaction 이 잘못됐습니다: {transaction!r}", "transaction 은 'purchase'(구입) 또는 'jeonse'(전세)")
+        raise InputError("transaction 이 잘못됐습니다", "transaction", "purchase(구입) 또는 jeonse(전세)")
     if marital_status not in ("married", "engaged", "single"):
-        raise InputError(
-            f"marital_status 가 잘못됐습니다: {marital_status!r}",
-            "marital_status 는 'married'(혼인신고 완료) · 'engaged'(결혼 예정) · 'single'(미혼)",
-        )
+        raise InputError("marital_status 가 잘못됐습니다", "marital_status",
+                         "married(혼인신고 완료) · engaged(결혼 예정) · single(미혼)")
     if house_type is not None and house_type not in HOUSE_TYPES:
-        raise InputError(f"house_type 이 잘못됐습니다: {house_type!r}", "house_type 은 " + " · ".join(HOUSE_TYPES))
+        raise InputError("house_type 이 잘못됐습니다", "house_type", " · ".join(HOUSE_TYPES))
     basis = parse_date(basis_date, "basis_date") or kst_today()
     app = parse_date(application_date, "application_date")
     reg = parse_partial_date(marriage_registration_date, "marriage_registration_date")
+    if reg is not None and marital_status == "married" and reg[1] <= basis < reg[2]:
+        # '혼인신고 완료'라고 했으므로 신고일은 기준일 이전 — 기간을 기준일까지로 좁힌다(예정 신고일이면 좁히지 않음)
+        reg = (reg[0], reg[1], basis)
     wedding = parse_date(wedding_date, "wedding_date")
     years = _int(loan_years, "loan_years", 1)
     age = _int(applicant_age, "applicant_age")
     if area_m2 is not None:
-        if isinstance(area_m2, bool) or not isinstance(area_m2, (int, float)) or area_m2 <= 0:
-            raise InputError(f"area_m2 가 잘못됐습니다: {area_m2!r}", "전용면적(㎡) 양수. 예: 59")
+        if isinstance(area_m2, bool) or not isinstance(area_m2, (int, float)) or not math.isfinite(area_m2) or area_m2 <= 0:
+            raise InputError("area_m2 가 잘못됐습니다", "area_m2", "전용면적(㎡) 양수(예: 59)")
         area_m2 = float(area_m2)
     c = Ctx(
         tx=transaction,
@@ -232,6 +254,10 @@ def household(c: Ctx, years_max: int, window_months: int) -> HH:
             h = _engaged(c, window_months)
             h.text = f"혼인신고일({s})이 신청일({iso(c.app)}) 뒤라 신청일 현재는 결혼예정자로 봄 — " + h.text
             return h
+        if lo == hi and add_years(lo, years_max) == c.app:
+            return HH("newlywed", False,
+                      f"혼인신고 {s} → 신청일 {iso(c.app)}이 혼인 {years_max}년이 되는 날(경계일 포함 여부는 원문에 없음 — 포함으로 판정)",
+                      missing=f"신청일이 혼인 {years_max}년이 되는 날 — '{years_max}년 이내'에 그날이 들어가는지 원문에 없음(확인 필요)")
         if add_years(lo, years_max) >= c.app:
             return HH("newlywed", True, f"혼인신고 {s} → 신청일 {iso(c.app)} 현재 혼인 {years_max}년 이내")
         if add_years(hi, years_max) < c.app:
@@ -272,6 +298,13 @@ def incomes(c: Ctx, hh: HH) -> tuple[Optional[int], Optional[int], str]:
 
 # ── 결과 꾸러미 ───────────────────────────────────────────────────────────────
 ORDER = {"가능": 0, "확인 필요": 1, "불가": 2}
+# 조건 문장의 '(○○ 입력 없음)' → 요약에 드러낼 핵심 입력 이름. 세대주 여부·순자산처럼 늘 비는 칸은 conditions 에만 둔다.
+_MISS_RE = re.compile(r"([가-힣·]+(?: [가-힣·]+)*) 입력 없음")
+KEY_INPUTS = {
+    "소득": "소득", "신청인 소득": "신청인 소득", "가격": "주택 가격", "매매가": "매매가", "주택 평가액·매매가": "주택 가격",
+    "보증금": "보증금", "나이": "나이", "면적": "면적", "주택 종류": "주택 종류", "예식일": "예식일",
+    "혼인신고일": "혼인신고일", "신고일": "혼인신고일",
+}
 
 
 class R:
@@ -288,6 +321,7 @@ class R:
         self.summary_override: Optional[str] = None
         self.first_fail: Optional[str] = None
         self.first_check: Optional[str] = None
+        self.missing: list[str] = []   # 판정·한도에 쓰는 입력 중 빠진 것(요약에 '조건부'로 드러낸다)
 
     def ok(self, text: str, sid: str):
         self.reasons.append({"text": text, "source_id": sid})
@@ -312,6 +346,16 @@ class R:
     def cond(self, text: str):
         if text not in self.conditions:
             self.conditions.append(text)
+        m = _MISS_RE.search(text)
+        if m and m.group(1) in KEY_INPUTS and KEY_INPUTS[m.group(1)] not in self.missing:
+            self.missing.append(KEY_INPUTS[m.group(1)])
+
+    def ambiguous(self, text: str, sid: str):
+        """입력 기간(연도·연월) 양 끝에서 판정이 갈림 → 불가·가능과 무관하게 '확인 필요'."""
+        self.reasons.append({"text": text, "source_id": sid})
+        self.verdict = "확인 필요"
+        self.summary_override = f"확인 필요 — {text}"
+        self.cond("혼인신고 날짜(YYYY-MM-DD)가 있으면 판정 가능")
 
     def lower_confidence(self, level: str):
         rank = {"상": 0, "중": 1, "하": 2}
@@ -334,7 +378,19 @@ class R:
                 bits.append(f"{label} {pct(self.rate['pct'])}")
             if self.benefit:
                 bits.append(f"혜택 {self.benefit['display']}")
-            summary = "가능" + (" — " + ", ".join(bits) if bits else "")
+            if self.missing:
+                unc = []
+                if self.p["category"] in ("purchase", "jeonse", "subsidy"):
+                    unc += [x for x, v in (("한도", self.limit), ("금리", self.rate)) if not v]
+                elif not self.benefit:
+                    unc.append("혜택액")
+                summary = f"가능(조건부) — 입력 없음: {'·'.join(self.missing)}. 아래 조건을 충족하면 가능"
+                if bits:
+                    summary += " — " + ", ".join(bits)
+                if unc:
+                    summary += f" · {'·'.join(unc)}: 입력이 없어 셀 수 없음"
+            else:
+                summary = "가능" + (" — " + ", ".join(bits) if bits else "")
         if self.verdict != "가능":
             # 불가·확인 필요에는 숫자를 붙이지 않는다(지어낸 숫자로 읽히지 않게)
             limit, rate, benefit = None, None, None
@@ -501,6 +557,12 @@ def _house_purchase(r: R, c: Ctx, *, area_max: Optional[float], value_max: Optio
             r.ok(f"담보주택 평가액 {num(value)} ≤ {num(value_max)}", value_sid)
 
 
+def _contradiction(r: R, c: Ctx, sid: str):
+    """생애최초라고 했는데 지금 주택이 있다고 함 → 두 입력이 함께 성립할 수 없다."""
+    if c.first_time and not c.homeless:
+        r.check("입력이 모순(주택 보유 중이면 생애최초 아님) — 확인 필요", sid)
+
+
 def _age_adult(r: R, c: Ctx, sid: str):
     if c.age is not None and c.age < 19:
         r.fail(f"민법상 성년이어야 함 — 입력: 만 {c.age}세", sid)
@@ -542,6 +604,7 @@ def assess_didimdol(pid: str, c: Ctx) -> R:
                 r.fail("생애최초 주택구입자(세대원 전원 최초 구입 + 기금 구입·중도금대출 이력 없음)여야 함 — 입력: 생애최초 아님", fsid)
             else:
                 r.ok("생애최초 주택구입자(입력)", fsid)
+                _contradiction(r, c, fsid)
                 r.cond("기금 구입·중도금대출 이용 이력(상환 포함)이 없어야 함")
     elif pid == "didimdol_single":
         msid = src(pid, "eligibility.marital_status")
@@ -567,7 +630,7 @@ def assess_didimdol(pid: str, c: Ctx) -> R:
             if c.age is not None and c.age < min_age:
                 r.fail(f"만 {min_age}세 미만 단독세대주는 대출 제외(미성년 형제·자매 또는 직계존·비속과 6개월 이상 동일세대 부양 예외) — 입력: 만 {c.age}세, {hh.text}", age_sid)
             else:
-                r.fail("미혼 단독세대주는 '만 30세 이상 미혼 단독세대주' 조항으로 판정(주택 60㎡·평가액 3억 이하, 한도 1.5억·생애최초 2억) → 디딤돌(만 30세 이상 미혼 단독세대주) 결과 참조",
+                r.fail("미혼 단독세대주는 '만 30세 이상 미혼 단독세대주' 조항으로 판정 → 디딤돌(만 30세 이상 미혼 단독세대주) 결과 참조",
                        src("didimdol_single", "eligibility.marital_status"))
                 if c.age is None:
                     r.cond(f"미혼 단독세대주는 만 {min_age}세 이상이어야 함(나이 입력 없음)")
@@ -577,6 +640,7 @@ def assess_didimdol(pid: str, c: Ctx) -> R:
                 r.fail("생애최초 주택구입자여야 함 — 입력: 생애최초 아님", fsid)
             else:
                 r.ok("생애최초 주택구입자(입력)", fsid)
+                _contradiction(r, c, fsid)
                 r.cond("기금 구입·중도금대출 이용 이력(상환 포함)이 없어야 함")
         elif newly:
             r.ok(f"신혼가구: {hh.text}", src("didimdol_newlywed", "eligibility.newlywed_marriage_years_max"))
@@ -699,7 +763,9 @@ def assess_didimdol(pid: str, c: Ctx) -> R:
              src_any((pid, "income.exception_dti_basis"), ("didimdol_newlywed", "income.exception_dti_basis")))
     _limit(r, c, limit_max=limit_max, limit_sid=limit_sid, ltv=ltv, ltv_sid=src(pid, ltv_fld), value=value,
            value_label="평가액", price_cap=lim.get("capped_by_purchase_price", False),
-           price_sid=src(pid, "limit.capped_by_purchase_price"), dti_pct=ld.get("dti_pct"),
+           # 신혼부부전용 구입자금 #8 은 supports 에 capped_by_purchase_price 가 있으나 인용은 대출금액 산식뿐 → '매매가' 문장을 인용
+           price_sid=src_quote("limit.capped_by_purchase_price", "매매", pid, "didimdol_newlywed", gen),
+           dti_pct=ld.get("dti_pct"),
            # didimdol_single#7 은 supports 에 dti_pct 가 있으나 인용이 LTV 문장뿐 → 일반 페이지의 "DTI : 60% 이내"를 인용
            dti_sid=src(gen if pid == "didimdol_single" else pid, "ltv_dti.dti_pct"), dti_income=dti_income, dti_income_label=dti_label,
            rate_pct=rate_val, room_deduction=True)
@@ -770,7 +836,8 @@ def assess_bogeumjari(c: Ctx) -> R:
     if c.first_time:
         ltv = ld["ltv_pct_first_time_capital_or_regulated"]
         ltv_sid = src(pid, "ltv_dti.ltv_pct_first_time_capital_or_regulated")
-        r.calc(f"생애최초(채무자·배우자 주택 소유 이력 없음) LTV: 수도권·규제지역 {ltv}%", src(pid, "eligibility.first_time_definition"))
+        r.calc("생애최초 주택구입자(채무자·배우자가 주택을 소유한 사실 없음) — 생애최초 LTV 적용", src(pid, "eligibility.first_time_definition"))
+        _contradiction(r, c, src(pid, "eligibility.first_time_definition"))
         base = ld["ltv_pct_apartment"] if ht == "apartment" else ld["ltv_pct_other_housing"]
         if base < ltv and value is not None:
             r.calc("제7장 LTV 초과분은 생애최초 특례구입자금보증으로", src(pid, "formula"))
@@ -803,6 +870,10 @@ def assess_bogeumjari(c: Ctx) -> R:
         rate_val = r2(b + sur)
         calc = f"아낌e {c.years}년 {pct(b)}[{rates['as_of']} 공시] + 규제지역 가산 {pctp(sur)}"
         r.calc(f"금리: 아낌e 만기별 금리 — {rates['as_of']}", src(pid, "rates.base_by_term_pct"))
+        tsid = src(pid, "rates.base_by_term_pct")
+        m = re.search(r"((?:\d+년,?\s*)+)은 특정요건 충족 필요", loader.product(pid)["sources"][int(tsid.split("#")[1]) - 1]["quote"])
+        if m and f"{c.years}년" in m.group(1):  # 금리표 원문 문장에서 읽는다(현재 '40년, 50년은 특정요건 충족 필요')
+            r.cond(f"{c.years}년 만기는 특정요건 충족 필요(보금자리론 금리표 원문: '{m.group(0)}')")
         r.calc(f"규제지역 담보 {pctp(sur)} 가산", src(pid, "rates.regulated_area_surcharge_pctp"))
         nw = next(x for x in rates["preferential"] if x["name"] == "신혼가구")
         pref_cap = inc_d["income_couple_max"]  # 원문: 우대금리 7천만원 이하(대출신청 8,500만원 이하)
@@ -851,6 +922,7 @@ def assess_acq_tax(c: Ctx) -> R:
         r.fail("취득일 현재 본인·배우자 모두 주택을 소유한 사실이 없어야 함 — 입력: 생애최초 아님", s1)
     else:
         r.ok("본인·배우자 주택 소유 사실 없음(생애최초, 입력)", s1)
+        _contradiction(r, c, s1)
     if c.age is not None and c.age < 19:
         r.fail(f"취득자가 미성년자면 제외 — 입력: 만 {c.age}세", src(pid, "eligibility.minor_excluded"))
     sunset = dt.date.fromisoformat(el["sunset_acquisition_date"])
@@ -876,47 +948,49 @@ def assess_acq_tax(c: Ctx) -> R:
     r.cond("취득일부터 3년 이내 매각·증여(배우자 지분 제외)하거나 임대 등 다른 용도로 쓰면 감면액 추징")
     r.cond("취득일부터 60일 이내 취득세 신고 때 감면 신청(취득일 = 잔금일로 가정, 확인 필요)")
     if c.price is not None and r.verdict != "불가":
+        # 계산은 원 단위 정수로(만원 소수점 버림 방지). amount 는 반올림한 만원, display 는 원 단위까지.
         rate = p["rates"]["standard_rate_pct_upto_6eok"]
         small_cap, other_cap = lim["exemption_cap_small_house"], lim["exemption_cap_other"]
         small_area, small_price = house["small_house_area_max_m2"], house["small_house_price_max_capital"]
-        if c.price <= 60000:
-            tax = c.price * rate / 100
-            tax_txt = f"산출세액 = {num(c.price)} × {rate:g}% = {num(tax)}"
+        if c.price <= RATE_TABLE_MAX:
+            tax = int(Decimal(c.price) * 10000 * Decimal(str(rate)) / 100)  # 원
+            tax_txt = f"산출세액 = {num(c.price)}만 원 × {rate:g}% = {won(tax)}"
             r.calc(f"표준세율: 6억 이하 {rate:g}%", src(pid, "rates.standard_rate_pct_upto_6eok"))
         else:
             tax = None
-            tax_txt = f"취득가 6억 초과 → 산출세액이 {num(small_cap)}을 넘음(6억 초과 세율은 규칙표 범위 밖)"
+            tax_txt = f"취득가 6억 초과 → 산출세액이 {money(small_cap)}을 넘음(6억 초과 세율은 규칙표 범위 밖)"
 
         def ben(cap):
+            cap_w = cap * 10000
             if tax is None:
-                return cap, f"{num(cap)} 공제"
-            if tax <= cap:
-                return tax, f"{num(tax)} 전액 면제"
-            return cap, f"{num(cap)} 공제 후 {num(tax - cap)} 납부"
+                return cap_w, f"{won(cap_w)} 공제"
+            if tax <= cap_w:
+                return tax, f"{won(tax)} 전액 면제"
+            return cap_w, f"{won(cap_w)} 공제 후 {won(tax - cap_w)} 납부"
 
         small_possible = c.house_type in (None, "villa") and c.price <= small_price
-        r.calc(f"그 밖의 주택: 산출세액 {num(other_cap)} 이하 면제, 초과 시 {num(other_cap)} 공제", src(pid, "limit.exemption_cap_other"))
+        r.calc(f"그 밖의 주택: 산출세액 {num(other_cap)}만 원 이하 면제, 초과 시 {num(other_cap)}만 원 공제", src(pid, "limit.exemption_cap_other"))
         if small_possible:
-            r.calc(f"전용 {small_area:g}㎡ 이하 · 수도권 {money(small_price)} 이하 공동주택(아파트 제외): {num(small_cap)} 한도", src(pid, "house.small_house_rule"))
-            r.calc(f"소형주택 한도 {num(small_cap)}", src(pid, "limit.exemption_cap_small_house"))
+            r.calc(f"전용 {small_area:g}㎡ 이하 · 수도권 {money(small_price)} 이하 공동주택(아파트 제외): {num(small_cap)}만 원 한도", src(pid, "house.small_house_rule"))
+            r.calc(f"소형주택 한도 {num(small_cap)}만 원", src(pid, "limit.exemption_cap_small_house"))
         if small_possible and c.area is None:
-            a_amt, a_txt = ben(small_cap)
-            b_amt, b_txt = ben(other_cap)
+            a_w, a_txt = ben(small_cap)
+            b_w, b_txt = ben(other_cap)
             if c.house_type is None:
                 r.cond("소형주택(300 한도)은 아파트가 아닌 공동주택(연립·다세대)만 — 주택 종류 입력 없음")
             r.benefit = {
-                "amount": int(min(a_amt, b_amt)),
-                "display": f"{small_area:g}㎡ 이하 {money(int(a_amt))} / {small_area:g}㎡ 초과 {money(int(b_amt))}",
-                "calc": f"{tax_txt}. {small_area:g}㎡ 이하: {a_txt}(한도 {num(small_cap)}) / {small_area:g}㎡ 초과: {b_txt}(한도 {num(other_cap)}) — 면적 입력이 없어 둘 다 표시, amount 는 작은 쪽",
+                "amount": man_round(min(a_w, b_w)),
+                "display": f"{small_area:g}㎡ 이하 {won(a_w)} / {small_area:g}㎡ 초과 {won(b_w)}",
+                "calc": f"{tax_txt}. {small_area:g}㎡ 이하: {a_txt}(한도 {money(small_cap)}) / {small_area:g}㎡ 초과: {b_txt}(한도 {money(other_cap)}) — 면적 입력이 없어 둘 다 표시, amount 는 작은 쪽(만원 반올림)",
             }
         else:
             is_small = small_possible and c.area is not None and c.area <= small_area
             cap = small_cap if is_small else other_cap
-            amt, txt = ben(cap)
-            why = f"전용 {c.area:g}㎡ ≤ {small_area:g}㎡ 연립·다세대 → 한도 {num(small_cap)}" if is_small else f"그 밖의 주택 → 한도 {num(other_cap)}"
+            amt_w, txt = ben(cap)
+            why = f"전용 {c.area:g}㎡ ≤ {small_area:g}㎡ 연립·다세대 → 한도 {money(small_cap)}" if is_small else f"그 밖의 주택 → 한도 {money(other_cap)}"
             if c.house_type == "multi_household":
                 r.cond("다가구 구분 호수는 소형주택(300 한도)일 수 있음 — 원문 미대조(확인 필요)")
-            r.benefit = {"amount": int(amt), "display": f"{money(int(amt))} 감면", "calc": f"{tax_txt}. {why}: {txt}"}
+            r.benefit = {"amount": man_round(amt_w), "display": f"{won(amt_w)} 감면", "calc": f"{tax_txt}. {why}: {txt}(amount 는 만원 반올림)"}
     return r
 
 
@@ -1168,7 +1242,8 @@ def assess_beotimok_youth(c: Ctx) -> R:
         for k in sorted(by, key=int):
             if inc <= int(k):
                 r.calc("금리(소득 구간, 보증금 3억 이하 단일 열)", src(pid, "rates.by_income_pct"))
-                r.rate = {"pct": by[k], "calc": f"{label} {num(inc)} → {num(int(k))} 이하 구간 {pct(by[k])}(변동금리)"}
+                r.rate = {"pct": by[k], "calc": f"{label} {num(inc)} → {num(int(k))} 이하 구간 {pct(by[k])}(변동금리) · "
+                                                "금리표 구간 경계는 원문 금리표 이미지 기준(인용은 금리 값만) — 확인 필요"}
                 break
     return r
 
@@ -1274,7 +1349,8 @@ def assumptions(c: Ctx) -> list[str]:
     if c.tx == "purchase":
         a.append("취득세 감면의 취득일은 신청일 연도로 봄(취득일 입력 없음)")
     if c.reg is not None and c.reg[1] != c.reg[2]:
-        a.append(f"혼인신고일이 '{c.reg[0]}'로만 주어짐 → 그 기간 안 어느 날이든 같은 판정이 나오는지로 봄")
+        a.append(f"혼인신고일이 '{c.reg[0]}'로만 주어짐 → 기간 양 끝({iso(c.reg[1])}·{iso(c.reg[2])})으로 각각 판정해 "
+                 "같으면 그 판정, 다르면 '확인 필요'(혼인신고 날짜가 있으면 판정 가능)")
     return a
 
 
@@ -1303,10 +1379,48 @@ def highlights(results: list[dict], c: Ctx) -> list[str]:
     return h
 
 
+def _key(x: dict):
+    return (x["verdict"], x["limit"] and x["limit"]["amount"], x["rate"] and x["rate"]["pct"],
+            x["benefit"] and x["benefit"]["amount"])
+
+
+_ANCHOR_FIELDS = ("eligibility.newlywed_marriage_years_max", "eligibility.newlywed_definition_ref",
+                  "eligibility.marriage_registration_deadline", "eligibility.engaged_window_months")
+_FAMILY_ANCHOR = {"didimdol": "didimdol_newlywed", "beotimok": "beotimok_newlywed", "bogeumjari": "bogeumjari"}
+
+
+def _anchor_sid(pid: str, fallback: dict) -> str:
+    """혼인신고일 판정을 뒷받침하는 인용(그 상품 → 같은 상품군의 신혼 상품 → 첫 이유)."""
+    cands = [pid]
+    fam = _FAMILY_ANCHOR.get(loader.product(pid)["family"])
+    if fam:
+        cands.append(fam)
+    for q in cands:
+        for fld in _ANCHOR_FIELDS:
+            try:
+                return src(q, fld)
+            except KeyError:
+                continue
+    return fallback["reasons"][0]["source_id"]
+
+
+def assess_one(pid: str, c: Ctx) -> dict:
+    """혼인신고일이 연도·연월로만 주어지면 기간 양 끝 날짜로 각각 판정해 보고, 갈리면 '확인 필요'."""
+    r = HANDLERS[pid](c)
+    if c.reg is not None and c.reg[1] != c.reg[2]:
+        s, lo, hi = c.reg
+        a = HANDLERS[pid](replace(c, reg=(iso(lo), lo, lo))).out()
+        b = HANDLERS[pid](replace(c, reg=(iso(hi), hi, hi))).out()
+        if _key(a) != _key(b):
+            r.ambiguous(f"혼인신고일이 '{s}'로만 주어져 판정이 갈림: {iso(lo)}이면 {_state(a)}, {iso(hi)}이면 {_state(b)} — "
+                        "혼인신고 날짜가 있으면 판정 가능", _anchor_sid(pid, a))
+    return r.out()
+
+
 def check_options_core(**kw) -> dict:
     c = make_ctx(**kw)
     order = PURCHASE_ORDER if c.tx == "purchase" else JEONSE_ORDER
-    results = [HANDLERS[pid](c).out() for pid in order]
+    results = [assess_one(pid, c) for pid in order]
     return {
         "basis_date": iso(c.basis),
         "application_date": iso(c.app),
@@ -1352,9 +1466,9 @@ def _state(x: dict) -> str:
 def compare_core(profile: dict) -> dict:
     unknown = sorted(set(profile) - set(CHECK_KEYS) - {"marital_status"})
     if unknown:
-        raise InputError(f"알 수 없는 입력: {', '.join(unknown)}", "입력 이름은 check_options 와 같습니다(marital_status 는 비교에서 무시).")
+        raise InputError("알 수 없는 입력 이름이 있습니다", "profile", "입력 이름은 check_options 와 같음(marital_status 는 비교에서 무시)")
     if "transaction" not in profile:
-        raise InputError("transaction 이 필요합니다.", "transaction 은 'purchase' 또는 'jeonse'")
+        raise InputError("transaction 이 필요합니다", "transaction", "purchase(구입) 또는 jeonse(전세)")
     base = {k: v for k, v in profile.items() if k in CHECK_KEYS}
     before_kw = dict(base, marital_status="engaged")
     before_kw.pop("marriage_registration_date", None)  # '신고 전' 칸: 신청일 현재 미신고
@@ -1386,7 +1500,8 @@ def compare_core(profile: dict) -> dict:
         notes.append(f"결혼예정자 인정: 기금 대출은 예식 {fund_n}개월 전({iso(add_months(c.wedding, -fund_n))})부터, "
                      f"서울시 이자지원은 {seoul_n}개월 전({iso(add_months(c.wedding, -seoul_n))})부터 신청일이면 인정(경계일 포함 여부는 원문에 없음)")
     else:
-        notes.append("예식일 입력이 없어 결혼예정자 인정 기간(기금 3개월·서울시 6개월)을 날짜로 판정하지 못함")
+        notes.insert(0, "예식일(결혼 예정일)을 알려 주면 혼인신고 전/후를 비교할 수 있음 — 예식일이 없어 결혼예정자 인정 기간"
+                        "(기금 3개월·서울시 6개월)을 날짜로 판정하지 못해 '신고 전' 칸은 인정 기간 안이라고 가정함")
     ca = make_ctx(**after_kw)
     if ca.reg is not None and ca.reg[1] > ca.app:
         notes.append(f"입력한 혼인신고일({ca.reg[0]})이 신청일({iso(ca.app)}) 뒤라 '혼인신고 후' 칸도 신청일 현재 결혼예정자로 판정됨 — "

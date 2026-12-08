@@ -8,19 +8,20 @@ from . import loader
 from .contacts import ask
 from .util import InputError, parse_date
 
-_NUM_ID = re.compile(r"^([a-z0-9_]+)#(\d+)$")
+_NUM_ID = re.compile(r"([a-z0-9_]+)#([0-9]{1,4})")
 
 
-def _err(sid) -> dict:
-    return {"error": f"source_id 를 찾을 수 없습니다: {sid!r}",
-            "hint": "판정·계획 결과의 source_id 를 그대로 넣으세요. 형식: <product_id>#<n>, <deadline_id>, <document_id>, change#<n>"}
+def _err(_sid=None) -> dict:
+    # 입력 문자열은 되돌려 넣지 않는다(필드 이름과 형식 설명만)
+    return {"error": "알 수 없는 source_id 입니다", "field": "source_id",
+            "hint": "형식 <product_id>#<n> · <deadline_id> · <document_id> · change#<n> (판정·계획 결과의 source_ids 값)"}
 
 
 def get_source_core(source_id) -> dict:
     if not isinstance(source_id, str) or not source_id.strip():
         return _err(source_id)
-    sid = source_id.strip()
-    m = _NUM_ID.match(sid)
+    sid = source_id
+    m = _NUM_ID.fullmatch(sid)
     if m:
         head, n = m.group(1), int(m.group(2))
         if head == "change":
@@ -28,7 +29,7 @@ def get_source_core(source_id) -> dict:
             if not 1 <= n <= len(chs):
                 return _err(sid)
             ch = chs[n - 1]
-            return {"source_id": sid, "url": ch.get("source_url"), "section": f"변경 기록 {ch['date']} — {ch['what']}",
+            return {"source_id": f"change#{n}", "url": ch.get("source_url"), "section": f"변경 기록 {ch['date']} — {ch['what']}",
                     "quote": ch.get("quote"), "checked_at": loader.deadlines_doc().get("checked_at"),
                     "supports": list(ch.get("affects", []))}
         prods = loader.products()
@@ -38,18 +39,18 @@ def get_source_core(source_id) -> dict:
         if not 1 <= n <= len(srcs):
             return _err(sid)
         s = srcs[n - 1]
-        return {"source_id": sid, "url": s.get("url"), "section": f"{prods[head]['name']} — {s.get('section')}",
+        return {"source_id": f"{prods[head]['id']}#{n}", "url": s.get("url"), "section": f"{prods[head]['name']} — {s.get('section')}",
                 "quote": s.get("quote"), "checked_at": prods[head].get("checked_at"), "supports": list(s.get("supports", []))}
     dls = loader.deadlines()
     if sid in dls:
         d = dls[sid]
         s = d.get("source") or {}
-        return {"source_id": sid, "url": s.get("url"), "section": d.get("event"), "quote": s.get("quote"),
+        return {"source_id": d["id"], "url": s.get("url"), "section": d.get("event"), "quote": s.get("quote"),
                 "checked_at": loader.deadlines_doc().get("checked_at"), "supports": list(d.get("applies_to", []))}
     for d in loader.documents():
         if d["id"] == sid:
             s = d.get("source") or {}
-            return {"source_id": sid, "url": s.get("url"), "section": d.get("doc"), "quote": s.get("quote"),
+            return {"source_id": d["id"], "url": s.get("url"), "section": d.get("doc"), "quote": s.get("quote"),
                     "checked_at": loader.documents_doc().get("checked_at"), "supports": list(d.get("applies_to", []))}
     return _err(sid)
 
@@ -67,10 +68,10 @@ def list_changes_core(since=None, product_ids=None) -> dict:
     sd = parse_date(since, "since")
     if product_ids is not None:
         if not isinstance(product_ids, (list, tuple)) or not all(isinstance(x, str) for x in product_ids):
-            raise InputError("product_ids 는 상품 ID 문자열 목록이어야 합니다.", "예: [\"bogeumjari\"]")
+            raise InputError("product_ids 는 상품 ID 문자열 목록이어야 합니다", "product_ids", "상품 ID 목록은 list_programs 의 product_id")
         unknown = [x for x in product_ids if x not in loader.products()]
         if unknown:
-            raise InputError(f"규칙표에 없는 상품 ID: {', '.join(unknown)}", "list_programs 의 product_id 를 쓰세요.")
+            raise InputError("알 수 없는 상품 ID가 있습니다", "product_ids", "상품 ID 목록은 list_programs 의 product_id")
     rows = []
     for i, ch in enumerate(loader.changes(), 1):
         end = _period_end(ch["date"])

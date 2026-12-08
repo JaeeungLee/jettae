@@ -45,14 +45,12 @@ def _offset(did: str, base: dt.date, direction: Optional[str] = None) -> dt.date
 
 def _validate_products(product_ids) -> list[str]:
     if not isinstance(product_ids, (list, tuple)) or not product_ids or not all(isinstance(x, str) for x in product_ids):
-        raise InputError("product_ids 는 상품 ID 문자열 목록이어야 합니다.", "예: [\"beotimok_newlywed\"] — list_programs 의 product_id 를 쓰세요.")
+        raise InputError("product_ids 는 상품 ID 문자열 목록이어야 합니다", "product_ids", "상품 ID 목록은 list_programs 의 product_id")
     prods = loader.products()
     bad = [x for x in product_ids if x not in prods or prods[x]["category"] == "regulation"]
     if bad:
-        raise InputError(
-            f"규칙표에 없는 상품 ID: {', '.join(bad)}",
-            "list_programs 로 다루는 상품(product_id)을 확인하세요. 규칙표에 없는 지원은 숫자를 내지 않고 문의처를 안내합니다.",
-        )
+        raise InputError("알 수 없는 상품 ID가 있습니다", "product_ids",
+                         "상품 ID 목록은 list_programs 의 product_id · 규칙표에 없는 지원은 list_programs 의 out_of_scope 문의처")
     return sorted(set(product_ids))
 
 
@@ -124,7 +122,7 @@ def build_plan_core(product_ids, balance_date, wedding_date=None, move_in_date=N
     reg = parse_partial_date(marriage_registration_date, "marriage_registration_date")
     basis = parse_date(basis_date, "basis_date") or kst_today()
     if contract and contract > balance:
-        raise InputError(f"계약일({iso(contract)})이 잔금일({iso(balance)})보다 늦습니다.", "계약일은 잔금일 이전이어야 합니다.")
+        raise InputError("계약일이 잔금일보다 늦습니다", "contract_date", "계약일 ≤ 잔금일")
 
     norm = {
         "product_ids": pids,
@@ -289,81 +287,107 @@ def build_plan_core(product_ids, balance_date, wedding_date=None, move_in_date=N
     paths = [A]
 
     # ── 경로 B: 혼인신고 없이 결혼예정자로 ─────────────────────────────────────
-    if wedding and (reg is None or reg[1] > basis):
-        B = Path("B", "혼인신고 없이 결혼예정자로 신청(원문상 가능, 은행 확인 필요)")
+    # 경로 구성은 입력 날짜(예식일·혼인신고일·신청 마감·계약일)로만 정한다 — basis_date 는 쓰지 않는다.
+    # 결혼예정자 접수 창 = [예식 − N개월, min(신청 마감, 예식일, 혼인신고 전날)] (∩ 계약일 이후)
+    def engaged_window(start: dt.date, deadline: dt.date, what: str, sids: list[str]):
+        end0 = min(deadline, wedding)
+        if start > end0:
+            if reg is None:
+                warnings.append({
+                    "level": "주의",
+                    "text": f"결혼예정자로는 신청할 수 없는 일정 — 혼인신고 먼저(경로 A): {what}의 결혼예정 인정 시작 {iso(start)}이 "
+                            f"끝 {iso(end0)}(신청 마감 {iso(deadline)}·예식일 {iso(wedding)} 중 빠른 날)보다 늦다",
+                    "source_ids": sort_sources(sids),
+                })
+            return None
+        end = end0
+        if reg is not None:  # 혼인신고를 하면 그날부터는 결혼예정자가 아니라 신혼가구(경로 A)
+            end = min(end, reg[1] - dt.timedelta(days=1))
+            if start > end:
+                return None
+        s0 = max(start, contract) if contract else start
+        if s0 > end:
+            warnings.append({
+                "level": "주의",
+                "text": f"결혼예정자로는 신청할 수 없는 일정 — 혼인신고 먼저(경로 A): {what}의 결혼예정 접수 창({iso(start)} ~ {iso(end)})이 계약일 {iso(contract)} 전에 끝난다",
+                "source_ids": sort_sources(sids),
+            })
+            return None
+        why = f"끝 = 신청 마감 {iso(deadline)}과 예식일 {iso(wedding)} 중 빠른 날 {iso(end0)}"
+        if end < end0:
+            why += f", 혼인신고({reg[0]}) 전날 {iso(end)}까지"
+        return s0, end, why
+
+    B = Path("B", "혼인신고 없이 결혼예정자로 신청(원문상 가능, 은행 확인 필요)" if reg is None
+             else f"혼인신고({reg[0]}) 전에 결혼예정자로 신청(원문상 가능, 은행 확인 필요)")
+    if wedding:
         engaged_fund = [p for p in pids if p in _dl("dl_engaged_beotimok")["applies_to"]]
         if engaged_fund and fund_dl:
             start = _offset("dl_engaged_beotimok", wedding)
-            if balance < start:
-                B.add("잔금 · 전입 — 대출 없이 자기 자금으로 치른다", date=balance,
-                      detail=f"이 시점엔 결혼예정자로 인정되지 않는다(예식 {iso(wedding)}까지 3개월 초과, 인정은 {iso(start)}부터)",
-                      sources=["dl_engaged_beotimok"])
-            if start <= fund_dl:
-                s0 = max(start, contract) if contract else start
-                B.add("결혼예정자로 기금 전세대출·보증 접수할 수 있는 창", date=s0, date_end=fund_dl,
-                      detail=f"시작 = 예식 {iso(wedding)} − 3개월 = {iso(start)}, 끝 = 신청 마감 {iso(fund_dl)}(잔금·전입 중 빠른 날 + 3개월). "
+            w = engaged_window(start, fund_dl, "기금 전세대출", ["dl_engaged_beotimok", "dl_beotimok_apply_deadline"])
+            if w:
+                s0, end, why = w
+                if balance < start:
+                    B.add("잔금 · 전입 — 대출 없이 자기 자금으로 치른다", date=balance,
+                          detail=f"이 시점엔 결혼예정자로 인정되지 않는다(예식 {iso(wedding)}까지 3개월 초과, 인정은 {iso(start)}부터)",
+                          sources=["dl_engaged_beotimok"])
+                B.add("결혼예정자로 기금 전세대출·보증 접수할 수 있는 창", date=s0, date_end=end,
+                      detail=f"시작 = 예식 {iso(wedding)} − 3개월 = {iso(start)}, {why}(신청 마감 = 잔금·전입 중 빠른 날 + 3개월). "
                              "잔금을 먼저 치렀으면 대출금은 '임대인에게 이미 임차보증금을 지급한 사실이 확인될 경우' 임차인 계좌로 입금 가능",
                       sources=["dl_engaged_beotimok", "dl_beotimok_apply_deadline"])
                 B.add("예식장계약서 또는 청첩장 제출", label="위 창과 같음", detail="결혼예정자 증빙", sources=["doc_fund_wedding_proof"])
-                ex = fund_dl
-                d3 = _offset("dl_engaged_spouse_doc_fund", ex)
-                d6 = add_months(ex, _dl("dl_engaged_spouse_doc_fund")["offset_value_extended"])
+                d3 = _offset("dl_engaged_spouse_doc_fund", end)
+                d6 = add_months(end, _dl("dl_engaged_spouse_doc_fund")["offset_value_extended"])
                 B.add("혼인신고 후 배우자가 등재된 주민등록등본 제출", label="대출실행일 + 3개월(사유서 시 + 6개월)",
-                      detail=f"미제출 시 기한이익상실·대출금 상환. 예: {iso(ex)} 실행이면 {iso(d3)}({weekday(d3)}), 사유서를 내면 {iso(d6)}({weekday(d6)})까지",
+                      detail=f"미제출 시 기한이익상실·대출금 상환. 예: {iso(end)} 실행이면 {iso(d3)}({weekday(d3)}), 사유서를 내면 {iso(d6)}({weekday(d6)})까지",
                       sources=["dl_engaged_spouse_doc_fund"])
-            else:
-                B.add("결혼예정자로 기금 전세대출을 접수할 수 있는 날이 없음", label="해당 없음",
-                      detail=f"결혼예정 인정 시작 {iso(start)}이 신청 마감 {iso(fund_dl)}보다 늦다 → 접수 전에 혼인신고(경로 A)",
-                      sources=["dl_engaged_beotimok", "dl_beotimok_apply_deadline"])
-                warnings.append({"level": "주의", "text": f"결혼예정자 경로(B)로는 기금 전세대출 접수일이 없음 — 인정 시작 {iso(start)} > 마감 {iso(fund_dl)}",
-                                 "source_ids": sort_sources(["dl_engaged_beotimok", "dl_beotimok_apply_deadline"])})
         if seoul:
             s_start = _offset("dl_engaged_seoul", wedding)
             bank = _offset("dl_seoul_bank_application_earliest", balance)
             sdl = _offset("dl_seoul_application_deadline", anchor)
-            s0 = max(s_start, bank)
-            if s0 <= sdl:
+            w = engaged_window(max(s_start, bank), sdl, "서울시 이자지원",
+                               ["dl_engaged_seoul", "dl_seoul_bank_application_earliest", "dl_seoul_application_deadline"])
+            if w:
+                s0, end, why = w
                 note = ""
                 if s0.weekday() >= 5:
                     nxt = s0 + dt.timedelta(days=7 - s0.weekday())
                     note = f" {iso(s0)}은 {weekday(s0)}요일이라 실제 은행 접수는 {iso(nxt)}({weekday(nxt)})부터."
-                B.add("예비신혼부부로 서울시 이자지원 대출 신청(대출신청일 기준 예식 6개월 이내)", date=s0, date_end=sdl,
-                      detail=f"예비신혼부부 인정 시작 = 예식 {iso(wedding)} − 6개월 = {iso(s_start)}, 은행 접수 시작 = 잔금 − 1개월 = {iso(bank)}, 신규 마감 {iso(sdl)}.{note} "
-                             "대출신청일 = 은행이 접수하고 보증서 발급신청한 날",
+                B.add("예비신혼부부로 서울시 이자지원 대출 신청(대출신청일 기준 예식 6개월 이내)", date=s0, date_end=end,
+                      detail=f"예비신혼부부 인정 시작 = 예식 {iso(wedding)} − 6개월 = {iso(s_start)}, 은행 접수 시작 = 잔금 − 1개월 = {iso(bank)}, "
+                             f"{why}(신규 마감 = 입주·전입 중 빠른 날 + 3개월).{note} 대출신청일 = 은행이 접수하고 보증서 발급신청한 날",
                       sources=["dl_engaged_seoul", "dl_seoul_bank_application_earliest", "dl_seoul_application_deadline"])
                 B.add("예비신혼부부 혼인관계증명서 제출(혼인신고 접수증 불인정)", label="대출실행일 + 6개월 이내",
                       detail="미제출 시 이자지원 중단·대출금 즉시 상환", sources=["dl_seoul_marriage_cert"])
-            else:
-                B.add("예비신혼부부로 서울시 이자지원을 신청할 수 있는 날이 없음", label="해당 없음",
-                      detail=f"인정 시작 {iso(max(s_start, bank))} > 신규 마감 {iso(sdl)}", sources=["dl_engaged_seoul", "dl_seoul_application_deadline"])
         engaged_buy = [p for p in pids if p in ("didimdol_newlywed", "didimdol_newlywed_dedicated")]
         if engaged_buy:
             start = _offset("dl_engaged_didimdol", wedding)
             ddl = _offset("dl_didimdol_apply_deadline", balance)
-            if start <= ddl:
-                s0 = max(start, contract) if contract else start
-                B.add("결혼예정자로 디딤돌(신혼가구)·신혼부부전용 구입자금 접수할 수 있는 창", date=s0, date_end=ddl,
-                      detail=f"시작 = 예식 {iso(wedding)} − 3개월 = {iso(start)}, 끝 = 등기 후 3개월({iso(ddl)}, 잔금일 = 등기일 가정)",
+            w = engaged_window(start, ddl, "디딤돌 신혼 상품", ["dl_engaged_didimdol", "dl_didimdol_apply_deadline"])
+            if w:
+                s0, end, why = w
+                B.add("결혼예정자로 디딤돌(신혼가구)·신혼부부전용 구입자금 접수할 수 있는 창", date=s0, date_end=end,
+                      detail=f"시작 = 예식 {iso(wedding)} − 3개월 = {iso(start)}, {why}(신청 기한 = 등기 후 3개월, 잔금일 = 등기일 가정)",
                       sources=["dl_engaged_didimdol", "dl_didimdol_apply_deadline"])
-            else:
-                B.add("결혼예정자로 디딤돌 신혼 상품을 접수할 수 있는 날이 없음", label="해당 없음",
-                      detail=f"인정 시작 {iso(start)} > 신청 기한 {iso(ddl)}", sources=["dl_engaged_didimdol", "dl_didimdol_apply_deadline"])
-            if "didimdol_newlywed_dedicated" in engaged_buy:
-                B.add("(신혼부부전용 구입자금) 혼인신고 후 배우자 등재 주민등록등본 제출", label="대출실행일 + 3개월(사유서 시 + 6개월)",
-                      sources=["dl_engaged_spouse_doc_fund"])
-            if "didimdol_newlywed" in engaged_buy:
-                unknowns.append("디딤돌(신혼가구)을 결혼예정자로 받은 뒤 사후 서류 기한 — 디딤돌 일반 페이지에 문장 없음(확인 필요)")
+                if "didimdol_newlywed_dedicated" in engaged_buy:
+                    B.add("(신혼부부전용 구입자금) 혼인신고 후 배우자 등재 주민등록등본 제출", label="대출실행일 + 3개월(사유서 시 + 6개월)",
+                          sources=["dl_engaged_spouse_doc_fund"])
+                if "didimdol_newlywed" in engaged_buy:
+                    unknowns.append("디딤돌(신혼가구)을 결혼예정자로 받은 뒤 사후 서류 기한 — 디딤돌 일반 페이지에 문장 없음(확인 필요)")
         if bgj:
             start = _offset("dl_engaged_bogeumjari", wedding)
             bdl = _offset("dl_bogeumjari_apply_deadline", balance)
-            if start <= bdl:
-                B.add("결혼예정자로 보금자리론 신청(신혼 소득기준·신혼 우대)", date=start, date_end=bdl,
-                      detail=f"시작 = 예식 {iso(wedding)} − 3개월 = {iso(start)}, 끝 = 등기 후 3개월({iso(bdl)})",
+            w = engaged_window(start, bdl, "보금자리론", ["dl_engaged_bogeumjari", "dl_bogeumjari_apply_deadline"])
+            if w:
+                s0, end, why = w
+                B.add("결혼예정자로 보금자리론 신청(신혼 소득기준·신혼 우대)", date=s0, date_end=end,
+                      detail=f"시작 = 예식 {iso(wedding)} − 3개월 = {iso(start)}, {why}(신청 기한 = 등기 후 3개월)",
                       sources=["dl_engaged_bogeumjari", "dl_bogeumjari_apply_deadline"])
                 B.add("배우자 등재 등본·가족관계증명서·혼인관계증명서 중 하나 제출", label="대출실행일 + 3개월(사유서 시 + 6개월)",
                       sources=["dl_engaged_spouse_doc_hf"])
-        if B.items:
-            paths.append(B)
+    if B.items:
+        paths.append(B)
+        unknowns.append("예식일 당일에 결혼예정자로 접수할 수 있는지(예식일 포함 여부) — 원문에 없음(엔진은 예식일까지 포함으로 셈)")
 
     # ── 경고(기준일 기준) ─────────────────────────────────────────────────────
     for P in paths:

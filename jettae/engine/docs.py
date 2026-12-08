@@ -17,7 +17,7 @@ def _validity(d: dict) -> str:
 def document_checklist_core(product_ids, marital_status=None, application_date=None) -> dict:
     pids = _validate_products(product_ids)
     if marital_status is not None and marital_status not in ("married", "engaged", "single"):
-        raise InputError(f"marital_status 가 잘못됐습니다: {marital_status!r}", "'married' · 'engaged' · 'single' 또는 비움")
+        raise InputError("marital_status 가 잘못됐습니다", "marital_status", "married · engaged · single 또는 비움")
     app = parse_date(application_date, "application_date")
     out = []
     fund_no_validity = False

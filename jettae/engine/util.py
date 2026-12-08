@@ -10,12 +10,19 @@ from typing import Iterable, Optional
 WEEKDAYS = "월화수목금토일"
 
 
-class InputError(Exception):
-    """잘못된 입력 → api 가 {"error", "hint"} 로 바꾼다."""
+HINT_DATE = "날짜 형식 YYYY-MM-DD(실제 달력 날짜, 1900~2100년)"
+HINT_PARTIAL = "날짜 형식 YYYY-MM-DD · 날짜를 모르면 YYYY-MM 또는 YYYY"
+HINT_COMMON = "날짜 형식 YYYY-MM-DD · 금액 만원 정수 · 상품 ID 목록은 list_programs"
 
-    def __init__(self, error: str, hint: str):
+
+class InputError(Exception):
+    """잘못된 입력 → api 가 {"error", "field", "hint"} 로 바꾼다.
+    error·hint 에는 입력값을 되돌려 넣지 않는다(필드 이름과 형식 설명만) — 입력 문자열이 결과로 새어 나가지 않게."""
+
+    def __init__(self, error: str, field: str, hint: str = HINT_COMMON):
         super().__init__(error)
         self.error = error
+        self.field = field
         self.hint = hint
 
 
@@ -30,45 +37,54 @@ def kst_today() -> dt.date:
     return dt.datetime.now(tz).date()
 
 
-_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# 엄격한 ASCII 정규식(fullmatch — 앞뒤 공백·줄바꿈·유니코드 숫자 불가)
+_FULL_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+_PARTIAL_RE = re.compile(r"[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?")
+_YEAR_MIN, _YEAR_MAX = 1900, 2100
+
+
+def _check_year(y: int, field: str):
+    if not _YEAR_MIN <= y <= _YEAR_MAX:
+        raise InputError(f"{field} 가 다룰 수 있는 범위 밖입니다", field, HINT_DATE)
 
 
 def parse_date(value, field: str, required: bool = False) -> Optional[dt.date]:
     if value is None or value == "":
         if required:
-            raise InputError(f"{field} 가 필요합니다.", f"{field} 를 YYYY-MM-DD 로 넣어 다시 호출하세요.")
+            raise InputError(f"{field} 가 필요합니다", field, HINT_DATE)
         return None
     if isinstance(value, dt.date):
         return value
-    if not isinstance(value, str) or not _DATE_RE.match(value.strip()):
-        raise InputError(f"{field} 형식이 잘못됐습니다: {value!r}", f"{field} 는 YYYY-MM-DD 형식(예: 2027-03-15)입니다.")
+    if not isinstance(value, str) or not _FULL_RE.fullmatch(value):
+        raise InputError(f"{field} 형식이 잘못됐습니다", field, HINT_DATE)
     try:
-        return dt.date.fromisoformat(value.strip())
+        d = dt.date.fromisoformat(value)
     except ValueError:
-        raise InputError(f"{field} 가 없는 날짜입니다: {value!r}", f"{field} 는 실제 달력 날짜여야 합니다.")
+        raise InputError(f"{field} 가 실제 달력 날짜가 아닙니다", field, HINT_DATE)
+    _check_year(d.year, field)
+    return d
 
 
 def parse_partial_date(value, field: str) -> Optional[tuple[str, dt.date, dt.date]]:
-    """'YYYY' | 'YYYY-MM' | 'YYYY-MM-DD' → (정규화 문자열, 가장 이른 날, 가장 늦은 날)."""
+    """'YYYY' | 'YYYY-MM' | 'YYYY-MM-DD' → (파싱한 값을 다시 포맷한 문자열, 가장 이른 날, 가장 늦은 날)."""
     if value is None or value == "":
         return None
-    s = str(value).strip()
+    if not isinstance(value, str) or not _PARTIAL_RE.fullmatch(value):
+        raise InputError(f"{field} 형식이 잘못됐습니다", field, HINT_PARTIAL)
     try:
-        if re.fullmatch(r"\d{4}", s):
-            y = int(s)
-            return s, dt.date(y, 1, 1), dt.date(y, 12, 31)
-        if re.fullmatch(r"\d{4}-\d{2}", s):
-            y, m = int(s[:4]), int(s[5:])
-            return s, dt.date(y, m, 1), dt.date(y, m, _cal.monthrange(y, m)[1])
-        if _DATE_RE.match(s):
-            d = dt.date.fromisoformat(s)
-            return s, d, d
-    except ValueError:
-        pass
-    raise InputError(
-        f"{field} 형식이 잘못됐습니다: {value!r}",
-        f"{field} 는 YYYY-MM-DD, 날짜를 모르면 YYYY-MM 또는 YYYY 로 넣으세요.",
-    )
+        if len(value) == 4:
+            y = int(value)
+            _check_year(y, field)
+            return f"{y:04d}", dt.date(y, 1, 1), dt.date(y, 12, 31)
+        if len(value) == 7:
+            y, m = int(value[:4]), int(value[5:])
+            _check_year(y, field)
+            return f"{y:04d}-{m:02d}", dt.date(y, m, 1), dt.date(y, m, _cal.monthrange(y, m)[1])
+        d = dt.date.fromisoformat(value)
+    except (ValueError, _cal.IllegalMonthError):
+        raise InputError(f"{field} 가 실제 달력 날짜가 아닙니다", field, HINT_PARTIAL)
+    _check_year(d.year, field)
+    return d.isoformat(), d, d
 
 
 def add_months(d: dt.date, n: int) -> dt.date:
@@ -117,6 +133,18 @@ def money(manwon: int) -> str:
         parts.append(f"{rest:,}만")
     s = " ".join(parts) + " 원"
     return ("-" if neg else "") + s
+
+
+def won(n_won: int) -> str:
+    """원 정수 → '199만 9,900원'(만원 단위로 떨어지면 money 와 같은 '250만 원')."""
+    neg = n_won < 0
+    man, rest = divmod(abs(int(n_won)), 10000)
+    if rest == 0:
+        s = money(man)
+    else:
+        head = money(man).removesuffix(" 원") + " " if man else ""
+        s = f"{head}{rest:,}원"
+    return ("-" if neg and n_won else "") + s
 
 
 def num(v) -> str:
