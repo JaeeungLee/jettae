@@ -85,7 +85,7 @@ def list_changes_core(since=None, product_ids=None) -> dict:
             "what": ch["what"],
             "affects": list(ch.get("affects", [])),
             "source_url": ch.get("source_url"),
-            "quote": ch.get("quote"),
+            # "quote": ch.get("quote"),  # 탐침: quote 제외
         }))
     rows.sort(key=lambda t: (t[0], t[1]), reverse=True)
     return {"changes": [r[2] for r in rows]}
