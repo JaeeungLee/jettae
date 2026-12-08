@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from . import loader
 from .plan import _validate_products
-from .util import InputError, add_months, iso, parse_date
+from .util import InputError, add_months, iso, parse_date, public_url
 
 
 def _validity(d: dict) -> str:
@@ -44,7 +44,7 @@ def document_checklist_core(product_ids, marital_status=None, application_date=N
             "doc": d["doc"],
             "condition": cond,
             "issuer": d["issuer"],
-            "url": d.get("url"),
+            "url": public_url(d.get("url")),
             "validity": _validity(d),
             "recommended_issue": rec,
             "applies_to": applies,

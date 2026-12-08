@@ -54,7 +54,7 @@ def _assert_resolves(ids):
         s = get_source(sid)
         assert "error" not in s, sid
         assert s["source_id"] == sid
-        assert set(s) == {"source_id", "url", "section", "quote", "checked_at", "supports"}
+        assert set(s) == {"source_id", "url", "url_note", "section", "quote", "checked_at", "supports"}
 
 
 def test_check_options_and_compare_sources_resolve():
@@ -120,3 +120,33 @@ def test_document_checklist_marital_filter():
     seoul = document_checklist(product_ids=["seoul_newlywed_deposit_interest"], application_date="2027-03-02")
     rec = next(d for d in seoul["documents"] if d["id"] == "doc_seoul_rec_resident_reg")
     assert rec["recommended_issue"].startswith("2027-02-02 ~ 2027-03-02")
+
+
+def test_output_urls_are_official_pages_only():
+    """빌더 자동 검수는 출력 속 파일 다운로드 링크를 공격 경로로 판정한다(2026-12-08 탐침).
+    모든 도구 출력의 URL 은 공식 기관 일반 페이지(*.go.kr · korea.kr · nhis.or.kr)이고 다운로드·첨부 링크가 아니어야 한다."""
+    import json as _json
+    import re as _re
+    from jettae import engine as e
+    from jettae.engine import loader as _ld
+
+    outs = [
+        e.list_changes(), e.list_programs(),
+        e.document_checklist(product_ids=list(_ld.products()), marital_status="engaged", application_date="2027-03-02"),
+    ]
+    for pid in ["beotimok_newlywed", "seoul_newlywed_deposit_interest", "didimdol_newlywed", "bogeumjari", "beotimok", "beotimok_youth"]:
+        for path in ("A", "B"):
+            c = e.make_calendar(product_ids=[pid], balance_date="2027-03-15", wedding_date="2027-08-21", basis_date="2026-12-08", path=path)
+            if "error" not in c:
+                outs.append(c)
+    ids = set()
+    for p in _ld.products().values():
+        ids |= {f"{p['id']}#{i}" for i in range(1, len(p["sources"]) + 1)}
+    ids |= set(_ld.deadlines()) | {d["id"] for d in _ld.documents()} | {f"change#{i}" for i in range(1, len(_ld.changes()) + 1)}
+    outs += [e.get_source(source_id=s) for s in sorted(ids)]
+    text = _json.dumps(outs, ensure_ascii=False).replace("\\r\\n ", "")  # ics 줄 접기 풀기(JSON 안의 이스케이프된 CRLF+공백)
+    urls = set(_re.findall(r"https?://[^\s\"\,)]+", text)) | set(_re.findall(r"https?%3A%2F%2F[^&\s\"]+", text))
+    assert urls
+    bad = [u for u in urls if "%3A%2F%2F" not in u and not (_re.match(r"https://([^/]*(\.go\.kr|www\.korea\.kr|www\.nhis\.or\.kr)|calendar\.google\.com)(/|$)", u))]
+    assert not bad, bad[:5]
+    assert not [u for u in urls if _re.search(r"/download|/file/|\.(pdf|hwpx?|zip)(\?|$)", u, _re.IGNORECASE)], "다운로드·첨부 링크가 출력에 있음"

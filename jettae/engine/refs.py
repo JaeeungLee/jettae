@@ -6,9 +6,14 @@ import re
 
 from . import loader
 from .contacts import ask
-from .util import InputError, parse_date
+from .util import InputError, parse_date, public_url, source_label
 
 _NUM_ID = re.compile(r"([a-z0-9_]+)#([0-9]{1,4})")
+
+
+def _link(raw) -> dict:
+    """출력용 주소: 공식 일반 페이지만 url 로, 걸러진 주소는 url_note 에 출처만 글로."""
+    return {"url": public_url(raw), "url_note": source_label(raw)}
 
 
 def _err(_sid=None) -> dict:
@@ -29,7 +34,7 @@ def get_source_core(source_id) -> dict:
             if not 1 <= n <= len(chs):
                 return _err(sid)
             ch = chs[n - 1]
-            return {"source_id": f"change#{n}", "url": ch.get("source_url"), "section": f"변경 기록 {ch['date']} — {ch['what']}",
+            return {"source_id": f"change#{n}", **_link(ch.get("source_url")), "section": f"변경 기록 {ch['date']} — {ch['what']}",
                     "quote": ch.get("quote"), "checked_at": loader.deadlines_doc().get("checked_at"),
                     "supports": list(ch.get("affects", []))}
         prods = loader.products()
@@ -39,18 +44,18 @@ def get_source_core(source_id) -> dict:
         if not 1 <= n <= len(srcs):
             return _err(sid)
         s = srcs[n - 1]
-        return {"source_id": f"{prods[head]['id']}#{n}", "url": s.get("url"), "section": f"{prods[head]['name']} — {s.get('section')}",
+        return {"source_id": f"{prods[head]['id']}#{n}", **_link(s.get("url")), "section": f"{prods[head]['name']} — {s.get('section')}",
                 "quote": s.get("quote"), "checked_at": prods[head].get("checked_at"), "supports": list(s.get("supports", []))}
     dls = loader.deadlines()
     if sid in dls:
         d = dls[sid]
         s = d.get("source") or {}
-        return {"source_id": d["id"], "url": s.get("url"), "section": d.get("event"), "quote": s.get("quote"),
+        return {"source_id": d["id"], **_link(s.get("url")), "section": d.get("event"), "quote": s.get("quote"),
                 "checked_at": loader.deadlines_doc().get("checked_at"), "supports": list(d.get("applies_to", []))}
     for d in loader.documents():
         if d["id"] == sid:
             s = d.get("source") or {}
-            return {"source_id": d["id"], "url": s.get("url"), "section": d.get("doc"), "quote": s.get("quote"),
+            return {"source_id": d["id"], **_link(s.get("url")), "section": d.get("doc"), "quote": s.get("quote"),
                     "checked_at": loader.documents_doc().get("checked_at"), "supports": list(d.get("applies_to", []))}
     return _err(sid)
 
@@ -84,7 +89,8 @@ def list_changes_core(since=None, product_ids=None) -> dict:
             "date": ch["date"],
             "what": ch["what"],
             "affects": list(ch.get("affects", [])),
-            "source_url": ch.get("source_url"),
+            "source_url": public_url(ch.get("source_url")),
+            "source_note": source_label(ch.get("source_url")),
             "quote": ch.get("quote"),
         }))
     rows.sort(key=lambda t: (t[0], t[1]), reverse=True)

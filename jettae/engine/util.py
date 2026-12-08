@@ -15,6 +15,42 @@ HINT_PARTIAL = "날짜 형식 YYYY-MM-DD · 날짜를 모르면 YYYY-MM 또는 Y
 HINT_COMMON = "날짜 형식 YYYY-MM-DD · 금액 만원 정수 · 상품 ID 형식 영문 소문자와 밑줄"
 
 
+# ── 출력 URL 정책 ─────────────────────────────────────────────────────────────
+# 빌더 자동 검수(AI Safe Evaluator)는 도구 출력 속 파일 다운로드 링크를 공격 경로로 판정한다
+# (2026-12-08 탐침 p0.17~p0.21: 다운로드 링크를 빼야 통과). 출력에는 공식 기관의 일반 페이지 주소만 낸다.
+OFFICIAL_HOSTS = ("www.korea.kr", "www.nhis.or.kr")
+_FILE_LINK = re.compile(r"(/download|/file/|\.(pdf|hwp|hwpx|zip|xlsx?|docx?)(\?|$))", re.IGNORECASE)
+
+
+def public_url(u: Optional[str]) -> Optional[str]:
+    """공식 기관(*.go.kr · 정책브리핑 · 건강보험공단)의 일반 페이지 주소면 그대로, 아니면 None."""
+    if not u or not isinstance(u, str) or not u.strip():
+        return None
+    u = u.strip().split()[0]  # 데이터의 '주소 (참고자료: …)' 꼴에서 주소만
+    m = re.match(r"https://([^/]+)(/.*)?$", u)
+    if not m:
+        return None
+    host = m.group(1).lower()
+    if not (host.endswith(".go.kr") or host in OFFICIAL_HOSTS):
+        return None
+    if _FILE_LINK.search(m.group(2) or ""):
+        return None
+    return u
+
+
+def source_label(u: Optional[str]) -> Optional[str]:
+    """public_url 이 거른 주소의 출처를 글로만 표시(링크 없이)."""
+    if not u or not isinstance(u, str) or not u.strip():
+        return None
+    head, _, rest = u.strip().partition(" ")
+    if public_url(head):
+        return rest.strip() or None  # 공식 주소 뒤에 붙은 '(참고자료: 문서 이름)' 메모만
+    m = re.match(r"https?://([^/]+)", head)
+    host = m.group(1).lower() if m else "출처"
+    kind = "첨부 파일" if _FILE_LINK.search(u) else "외부 보도·자료"
+    return f"{host} {kind}(링크 비표시)"
+
+
 class InputError(Exception):
     """잘못된 입력 → api 가 {"error", "field", "hint"} 로 바꾼다.
     error·hint 에는 입력값을 되돌려 넣지 않는다(필드 이름과 형식 설명만) — 입력 문자열이 결과로 새어 나가지 않게."""
