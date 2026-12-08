@@ -43,6 +43,10 @@ def _dedupe(xs):
 # ── check_options ────────────────────────────────────────────────────────────
 def _result(r: dict) -> dict:
     o = {"id": r["product_id"], "name": r["name"], "verdict": r["verdict"], "summary": _cut(r.get("summary"), 200)}
+    # 예외 규정으로 가능해진 경우 그 이름(「… → 1인 소득 특례」) — 이유 목록 전체는 크기 때문에 빼므로 이것만 남긴다
+    special = _dedupe(x["text"].split("→")[-1].strip() for x in r.get("reasons", []) if "특례" in x["text"] and "→" in x["text"])
+    if special and r["verdict"] != "불가":
+        o["special_rule"] = _cut(special[0], 24)
     if r.get("limit"):
         o["limit"] = f'{r["limit"]["display"]}({r["limit"]["binding"]})'
         o["limit_manwon"] = r["limit"]["amount"]

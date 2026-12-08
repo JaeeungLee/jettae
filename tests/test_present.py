@@ -71,6 +71,18 @@ def test_scenarios_fit_without_ellipsis(name, args):
     assert "…" not in t, [s for s in t.split('"') if "…" in s]
 
 
+def test_s2_special_rule_surfaces():
+    """S2(합산 9,000 · 신청인 5,500): 예외 규정으로 가능 → 그 이름이 결과에 남아야 답의 이유 칸에 나온다."""
+    d = json.loads(_text(*SCEN[1]))
+    by = {r["id"]: r for r in d["results"]}
+    assert by["didimdol_newlywed"]["special_rule"] == "1인 소득 특례"
+    assert by["didimdol_newlywed_dedicated"]["special_rule"] == "1인 소득 특례"
+    assert by["bogeumjari"]["special_rule"] == "신혼소득특례"
+    assert "special_rule" not in by["didimdol_general"]  # 불가 상품엔 없음
+    s1 = json.loads(_text(*SCEN[0]))
+    assert not any("special_rule" in r for r in s1["results"])
+
+
 def test_cut_keeps_whole_sentences():
     from jettae.present import _cut
     s = "첫 문장은 짧다. 둘째 문장에 전화번호 1566-9009 가 있다. 셋째 문장."
