@@ -29,6 +29,22 @@ CASES = [
     ("list_changes", {}), ("list_programs", {}), ("get_source", dict(source_id="beotimok_newlywed#11")),
 ]
 
+# 운영 시나리오(agent/테스트_시나리오) 입력 — 2026-12-08 실측에서 「…」 잘림이 응답에 드러난 S1·S3 포함
+SCEN = [
+    ("check_options", T1),  # S1
+    ("check_options", dict(transaction="purchase", marital_status="married", marriage_registration_date="2026", income_couple=9000,
+                           income_applicant=5500, first_time_buyer=True, house_type="villa", price=25000, appraisal=23000, basis_date=B)),  # S2
+    ("check_options", dict(transaction="purchase", marital_status="married", income_couple=6000, first_time_buyer=True,
+                           house_type="officetel", price=20000, basis_date=B)),  # S3
+    ("check_options", dict(transaction="purchase", marital_status="single", applicant_age=29, income_applicant=4000,
+                           first_time_buyer=True, house_type="villa", price=20000, appraisal=20000, basis_date=B)),  # S4
+    ("check_options", dict(transaction="jeonse", marital_status="engaged", wedding_date="2027-04-10", basis_date=B)),  # S10
+    ("check_options", dict(transaction="jeonse", marital_status="engaged", wedding_date="2027-08-21", basis_date=B)),  # S8
+    ("compare_marriage_timing", dict(transaction="jeonse", wedding_date="2027-08-21", application_date="2027-03-02",
+                                     income_couple=7000, income_applicant=4000, applicant_age=31, deposit=25000,
+                                     house_type="villa", basis_date=B)),  # S5
+]
+
 
 def _text(name, args):
     r = asyncio.run(mcp.call_tool(name, args))
@@ -42,6 +58,25 @@ def test_under_limit_and_json(name, args):
     t = _text(name, args)
     assert len(t) <= MAX_CHARS and len(t.encode()) <= MAX_BYTES, (name, len(t), len(t.encode()))
     json.loads(t)
+
+
+@pytest.mark.parametrize("name,args", SCEN)
+def test_scenarios_fit_without_ellipsis(name, args):
+    """시나리오 입력에서는 덜어 낸 목록(truncated)도, 「…」로 끊긴 문장도 없어야 한다 — 끊긴 문장은 모델이 사용자에게
+    「도구 결과가 잘렸다」고 말하고, 전화번호 같은 값이 중간에서 잘린다."""
+    t = _text(name, args)
+    assert len(t) <= MAX_CHARS and len(t.encode()) <= MAX_BYTES, (name, len(t), len(t.encode()))
+    d = json.loads(t)
+    assert "truncated" not in d
+    assert "…" not in t, [s for s in t.split('"') if "…" in s]
+
+
+def test_cut_keeps_whole_sentences():
+    from jettae.present import _cut
+    s = "첫 문장은 짧다. 둘째 문장에 전화번호 1566-9009 가 있다. 셋째 문장."
+    assert _cut(s, 40) == "첫 문장은 짧다. 둘째 문장에 전화번호 1566-9009 가 있다."
+    assert _cut(s, 200) == s
+    assert _cut("끊을 곳이 없는 아주 긴 한 문장" * 5, 20).endswith("…")
 
 
 def test_t1_keeps_all_products_and_values():

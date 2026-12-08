@@ -20,8 +20,14 @@ def dumps(obj: Any) -> str:
 
 
 def _cut(s: str | None, n: int) -> str | None:
+    """n자 안으로. 넘치면 문장 끝(「. 」)에서 끊어 뒤 문장을 덜어 낸다 — 「…」로 끊으면 모델이 「도구 결과가 잘렸다」고
+    사용자에게 말하고, 전화번호처럼 중간이 잘린 값이 남는다(2026-12-08 운영 실측 S1·S3). 문장 끝이 없을 때만 「…」."""
     if s is None or len(s) <= n:
         return s
+    head = s[: n + 1]
+    end = head.rfind(". ")
+    if end >= n // 2:
+        return s[: end + 1]
     return s[: n - 1].rstrip() + "…"
 
 
@@ -36,7 +42,7 @@ def _dedupe(xs):
 
 # ── check_options ────────────────────────────────────────────────────────────
 def _result(r: dict) -> dict:
-    o = {"id": r["product_id"], "name": r["name"], "verdict": r["verdict"], "summary": _cut(r.get("summary"), 160)}
+    o = {"id": r["product_id"], "name": r["name"], "verdict": r["verdict"], "summary": _cut(r.get("summary"), 200)}
     if r.get("limit"):
         o["limit"] = f'{r["limit"]["display"]}({r["limit"]["binding"]})'
         o["limit_manwon"] = r["limit"]["amount"]
@@ -57,8 +63,8 @@ def check_options(out: dict) -> dict:
         "application_date": out["application_date"],
         "highlights": [_cut(h, 220) for h in out.get("highlights", [])],
         "results": [_result(r) for r in out["results"]],
-        "assumptions": [_cut(a, 90) for a in out.get("assumptions", [])],
-        "conditions": [_cut(c, 100) for c in conds[:6]],
+        "assumptions": [_cut(a, 120) for a in out.get("assumptions", [])],
+        "conditions": [_cut(c, 120) for c in conds[:6]],
     }
 
 
