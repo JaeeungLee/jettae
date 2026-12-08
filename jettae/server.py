@@ -299,12 +299,16 @@ def main() -> None:
 
 
 # ── 검수 탐침 전용(probe-min 브랜치) — 릴리즈 환경 변수 JETTAE_PROBE 로 원인 이분 탐색 ──
-_PROBE = os.environ.get("JETTAE_PROBE", "desc")
+_PROBE = os.environ.get("JETTAE_PROBE", "real:check_options,compare_marriage_timing")
 if _PROBE:
     def _const(**_kw):
         return {"ok": True}
 
+    _REAL = set(_PROBE.split(":", 1)[1].split(",")) if _PROBE.startswith("real:") else set()
     for _t in mcp._tool_manager.list_tools():
+        if _PROBE.startswith("real:") and _t.name not in _REAL:  # 지정한 도구만 실제 출력, 나머지 상수
+            _t.fn = _const
+            _t.is_async = False
         if "const" in _PROBE:  # 설명·스키마는 그대로, 출력만 상수
             _t.fn = _const
             _t.is_async = False
