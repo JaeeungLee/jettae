@@ -14,12 +14,12 @@ from typing import Annotated, Any, Literal, Optional
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
-from mcp.types import ToolAnnotations
+from mcp.types import TextContent, ToolAnnotations
 from pydantic import Field, ValidationError
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from jettae import engine
+from jettae import engine, present
 
 # ── 출력 정제 ─────────────────────────────────────────────────────────────────
 # 역할 가장 표기·지시 문구. 규칙표 데이터와 엔진 문장에는 나오지 않는 형태라 오탐 없이 입력 반사만 막는다.
@@ -108,11 +108,17 @@ HouseType = Literal["apartment", "villa", "multi_household", "detached", "office
 HOUSE_DESC = "주택 종류: apartment 아파트, villa 연립·다세대(빌라), multi_household 다가구, detached 단독, officetel 오피스텔"
 
 
-def _safe(fn, **kwargs) -> dict[str, Any]:
+def _safe(fn, view=None, **kwargs) -> TextContent:
+    """엔진 결과 → 요약 표현(present) → 정제(_scrub) → 들여쓰기 없는 JSON 텍스트 하나.
+    빌더가 도구 결과를 약 5,000자에서 자르므로(2026-12-08 실측) present.fit 이 4,000자 안으로 맞춘다."""
     try:
-        return _scrub(fn(**kwargs))
+        out = fn(**kwargs)
+        if view is not None:
+            out = view(out)
+        out = _scrub(out)
     except Exception:  # 내부 오류 문구에도 입력이 섞일 수 있어 고정 문장만 돌려준다
-        return {"error": "계산 중 오류", "hint": "입력 형식: 날짜 YYYY-MM-DD, 금액 만원 정수"}
+        out = {"error": "계산 중 오류", "hint": "입력 형식: 날짜 YYYY-MM-DD, 금액 만원 정수"}
+    return TextContent(type="text", text=present.fit(out))
 
 
 def _args(local_vars: dict[str, Any]) -> dict[str, Any]:
@@ -121,11 +127,12 @@ def _args(local_vars: dict[str, Any]) -> dict[str, Any]:
 
 # ── 도구 ──────────────────────────────────────────────────────────────────────
 @mcp.tool(
+    structured_output=False,
     annotations=_ann("정책대출·지원·세제 판정"),
     description=(
         "정책대출(디딤돌·신혼부부전용 구입자금·보금자리론·버팀목·신혼부부전용 전세·청년전용 버팀목)·서울시 신혼부부 임차보증금 이자지원·"
         "세제 혜택(생애최초 취득세 감면·혼인세액공제)의 상품별 판정(가능/불가/확인 필요)을 계산한다. "
-        "결과: 상품마다 판정 이유와 근거 source_id, 대출 한도와 한도를 정한 요인, 금리, 세제 혜택액, 그리고 가장 유리한 항목 요약(highlights). "
+        "결과: 상품마다 판정·한 줄 요약·대출 한도와 한도를 정한 요인·금리·세제 혜택액·근거 source_id, 그리고 가장 유리한 항목 요약(highlights). "
         "입력하지 않은 값은 결과의 assumptions(가정)와 conditions(충족 전제)에 표시된다."
     ),
 )
@@ -156,10 +163,11 @@ def check_options(
     loan_years: Annotated[int, Field(description="대출 기간(년). 기본 30")] = 30,
     basis_date: Annotated[Optional[str], Field(description="판정 기준일 YYYY-MM-DD. 없으면 한국 시간 오늘")] = None,
 ) -> dict[str, Any]:
-    return _safe(engine.check_options, **_args(locals()))
+    return _safe(engine.check_options, present.check_options, **_args(locals()))
 
 
 @mcp.tool(
+    structured_output=False,
     annotations=_ann("혼인신고 시점 비교"),
     description=(
         "같은 조건에서 '대출 신청 전에 혼인신고를 한 경우'와 '혼인신고 전 결혼예정자로 신청한 경우'의 "
@@ -187,10 +195,11 @@ def compare_marriage_timing(
     loan_years: Annotated[int, Field(description="대출 기간(년). 기본 30")] = 30,
     basis_date: Annotated[Optional[str], Field(description="기준일 YYYY-MM-DD. 없으면 한국 시간 오늘")] = None,
 ) -> dict[str, Any]:
-    return _safe(engine.compare_marriage_timing, **_args(locals()))
+    return _safe(engine.compare_marriage_timing, present.compare, **_args(locals()))
 
 
 @mcp.tool(
+    structured_output=False,
     annotations=_ann("역산 일정표"),
     description=(
         "선택한 상품에 대해 잔금일·예식일을 기준으로 거꾸로 센 일정표를 만든다: 혼인신고 권장일, 대출·보증 신청 기간과 마감, "
@@ -210,14 +219,15 @@ def build_plan(
     ] = None,
     basis_date: Annotated[Optional[str], Field(description="기한 경고의 기준일 YYYY-MM-DD. 없으면 한국 시간 오늘")] = None,
 ) -> dict[str, Any]:
-    return _safe(engine.build_plan, **_args(locals()))
+    return _safe(engine.build_plan, present.plan, **_args(locals()))
 
 
 @mcp.tool(
+    structured_output=False,
     annotations=_ann("캘린더 일정 만들기"),
     description=(
         "잔금일·예식일 기준으로 거꾸로 센 일정 가운데 한 경로를 캘린더 형식으로 바꾼다. "
-        "결과: 일정마다 구글 캘린더 일정 추가 URL, 그리고 전체 일정을 담은 .ics(iCalendar) 파일 이름과 내용(알림 포함). "
+        "part=links 결과: 일정마다 날짜·제목·구글 캘린더 일정 추가 URL. part=ics 결과: 전체 일정을 담은 .ics(iCalendar) 파일 이름과 내용(알림 포함). "
         "일정 고유 ID(UID)는 계획 번호로 정해져 같은 계획의 .ics 를 다시 가져와도 일정이 중복 생성되지 않는다. "
         "path 는 경로 이름(A 혼인신고 먼저, B 결혼예정자로 신청)."
     ),
@@ -232,11 +242,15 @@ def make_calendar(
     basis_date: Annotated[Optional[str], Field(description="기준일 YYYY-MM-DD. 없으면 한국 시간 오늘")] = None,
     path: Annotated[Literal["A", "B"], Field(description="경로 이름: A 혼인신고 먼저, B 결혼예정자로 신청")] = "A",
     remind_days_before: Annotated[int, Field(description="알림을 일정 며칠 전에 띄울지. 기본 1", ge=0, le=30)] = 1,
+    part: Annotated[Literal["links", "ics"], Field(description="links 일정별 구글 캘린더 추가 링크, ics .ics 파일 내용")] = "links",
 ) -> dict[str, Any]:
-    return _safe(engine.make_calendar, **_args(locals()))
+    kw = _args(locals())
+    kw.pop("part")
+    return _safe(engine.make_calendar, lambda o: present.calendar(o, part), **kw)
 
 
 @mcp.tool(
+    structured_output=False,
     annotations=_ann("제출 서류 목록"),
     description=(
         "선택한 상품 신청에 필요한 서류 목록을 돌려준다: 서류 이름, 필요한 경우, 발급처, 유효기간, 신청일 기준 권장 발급 시점, 근거 source_id."
@@ -249,20 +263,22 @@ def document_checklist(
     ] = None,
     application_date: Annotated[Optional[str], Field(description="대출 신청 예정일 YYYY-MM-DD(권장 발급일 계산에 사용)")] = None,
 ) -> dict[str, Any]:
-    return _safe(engine.document_checklist, **_args(locals()))
+    return _safe(engine.document_checklist, present.documents, **_args(locals()))
 
 
 @mcp.tool(
+    structured_output=False,
     annotations=_ann("원문 근거 조회"),
     description="source_id 하나에 해당하는 공식 원문 근거를 돌려준다: 페이지 URL, 위치, 원문 문장, 확인일.",
 )
 def get_source(
     source_id: Annotated[str, Field(description="판정·일정 결과에 붙은 source_id. 예: didimdol_newlywed#3, dl_move_in_report, change#2")],
 ) -> dict[str, Any]:
-    return _safe(engine.get_source, source_id=source_id)
+    return _safe(engine.get_source, present.source, source_id=source_id)
 
 
 @mcp.tool(
+    structured_output=False,
     annotations=_ann("규칙 변경 기록"),
     description=(
         "2025-06 이후 정책대출·지원·세제 규칙의 변경 기록(날짜, 변경 내용, 영향받는 상품, 원문)을 최신순으로 돌려준다. "
@@ -273,10 +289,11 @@ def list_changes(
     since: Annotated[Optional[str], Field(description="이 날짜(YYYY-MM-DD) 이후 변경만")] = None,
     product_ids: Annotated[Optional[list[str]], Field(description="이 상품 ID들에 영향을 준 변경만")] = None,
 ) -> dict[str, Any]:
-    return _safe(engine.list_changes, since=since, product_ids=product_ids)
+    return _safe(engine.list_changes, present.changes, since=since, product_ids=product_ids)
 
 
 @mcp.tool(
+    structured_output=False,
     annotations=_ann("다루는 상품과 범위"),
     description=(
         "이 서버가 판정하는 상품 목록(product_id·이름·종류·기관·운영 상태), 다루는 범위(서울·무주택·출산 전), "
@@ -284,7 +301,7 @@ def list_changes(
     ),
 )
 def list_programs() -> dict[str, Any]:
-    return _safe(engine.list_programs)
+    return _safe(engine.list_programs, present.programs)
 
 
 # ── 상태 확인(빌더·CI 헬스체크용, MCP 와 무관) ────────────────────────────────

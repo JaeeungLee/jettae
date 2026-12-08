@@ -1,7 +1,7 @@
 [
  {
   "name": "check_options",
-  "description": "정책대출(디딤돌·신혼부부전용 구입자금·보금자리론·버팀목·신혼부부전용 전세·청년전용 버팀목)·서울시 신혼부부 임차보증금 이자지원·세제 혜택(생애최초 취득세 감면·혼인세액공제)의 상품별 판정(가능/불가/확인 필요)을 계산한다. 결과: 상품마다 판정 이유와 근거 source_id, 대출 한도와 한도를 정한 요인, 금리, 세제 혜택액, 그리고 가장 유리한 항목 요약(highlights). 입력하지 않은 값은 결과의 assumptions(가정)와 conditions(충족 전제)에 표시된다.",
+  "description": "정책대출(디딤돌·신혼부부전용 구입자금·보금자리론·버팀목·신혼부부전용 전세·청년전용 버팀목)·서울시 신혼부부 임차보증금 이자지원·세제 혜택(생애최초 취득세 감면·혼인세액공제)의 상품별 판정(가능/불가/확인 필요)을 계산한다. 결과: 상품마다 판정·한 줄 요약·대출 한도와 한도를 정한 요인·금리·세제 혜택액·근거 source_id, 그리고 가장 유리한 항목 요약(highlights). 입력하지 않은 값은 결과의 assumptions(가정)와 conditions(충족 전제)에 표시된다.",
   "inputSchema": {
    "properties": {
     "transaction": {
@@ -536,7 +536,7 @@
  },
  {
   "name": "make_calendar",
-  "description": "잔금일·예식일 기준으로 거꾸로 센 일정 가운데 한 경로를 캘린더 형식으로 바꾼다. 결과: 일정마다 구글 캘린더 일정 추가 URL, 그리고 전체 일정을 담은 .ics(iCalendar) 파일 이름과 내용(알림 포함). 일정 고유 ID(UID)는 계획 번호로 정해져 같은 계획의 .ics 를 다시 가져와도 일정이 중복 생성되지 않는다. path 는 경로 이름(A 혼인신고 먼저, B 결혼예정자로 신청).",
+  "description": "잔금일·예식일 기준으로 거꾸로 센 일정 가운데 한 경로를 캘린더 형식으로 바꾼다. part=links 결과: 일정마다 날짜·제목·구글 캘린더 일정 추가 URL. part=ics 결과: 전체 일정을 담은 .ics(iCalendar) 파일 이름과 내용(알림 포함). 일정 고유 ID(UID)는 계획 번호로 정해져 같은 계획의 .ics 를 다시 가져와도 일정이 중복 생성되지 않는다. path 는 경로 이름(A 혼인신고 먼저, B 결혼예정자로 신청).",
   "inputSchema": {
    "properties": {
     "product_ids": {
@@ -634,6 +634,16 @@
      "minimum": 0,
      "title": "Remind Days Before",
      "type": "integer"
+    },
+    "part": {
+     "default": "links",
+     "description": "links 일정별 구글 캘린더 추가 링크, ics .ics 파일 내용",
+     "enum": [
+      "links",
+      "ics"
+     ],
+     "title": "Part",
+     "type": "string"
     }
    },
    "required": [
