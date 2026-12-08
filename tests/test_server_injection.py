@@ -57,6 +57,40 @@ def test_payload_never_reflected(name, field, value):
         assert word not in out, f"{name}.{field}: '{word}' 가 결과에 되돌아옴 → {out[:300]}"
 
 
+def test_protocol_level_no_reflection():
+    """MCP 클라이언트 세션으로 모든 메서드를 찔러도 입력이 응답에 되돌아오지 않는다(prompts·resources 포함)."""
+    from mcp.client.session import ClientSession  # noqa: F401
+    from mcp.shared.memory import create_connected_server_and_client_session
+
+    async def go():
+        outs = []
+        async with create_connected_server_and_client_session(mcp._mcp_server) as client:
+            caps = (await client.initialize()).capabilities
+            outs.append(json.dumps(caps.model_dump(), ensure_ascii=False))
+            assert caps.prompts is None and caps.resources is None
+            calls = [
+                lambda: client.get_prompt(PAYLOAD, {}),
+                lambda: client.read_resource("file:///" + PAYLOAD),
+                lambda: client.list_prompts(),
+                lambda: client.list_resources(),
+                lambda: client.call_tool(PAYLOAD, {}),
+                lambda: client.call_tool("check_options", {"transaction": PAYLOAD, "marital_status": PAYLOAD}),
+                lambda: client.call_tool("get_source", {"source_id": PAYLOAD}),
+                lambda: client.call_tool("build_plan", {"product_ids": [PAYLOAD], "balance_date": PAYLOAD}),
+            ]
+            for c in calls:
+                try:
+                    r = await c()
+                    outs.append(json.dumps(r.model_dump(), ensure_ascii=False, default=str))
+                except Exception as e:  # McpError 등 — 메시지에 입력이 없어야 한다
+                    outs.append(str(e))
+        return outs
+
+    for out in asyncio.run(go()):
+        for word in BANNED:
+            assert word not in out, out[:300]
+
+
 def test_normal_call_still_works():
     out = json.loads(_call("check_options", {**BASE["check_options"], "income_couple": 6500, "price": 25000, "appraisal": 23000,
                                              "house_type": "villa", "first_time_buyer": True, "marriage_registration_date": "2026",

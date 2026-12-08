@@ -59,7 +59,16 @@ def _field_names(exc: BaseException) -> list[str]:
 
 
 class JettaeMCP(FastMCP):
-    """입력 검증 오류 메시지에 입력값이 되돌아가지 않게 정제한다."""
+    """입력이 응답에 되돌아가는 통로를 닫는다.
+
+    - tools 만 연다. FastMCP 기본 prompts·resources 핸들러는 없는 이름을 받으면
+      'Unknown prompt: <입력>' 처럼 입력을 오류에 그대로 담아 돌려주므로 등록하지 않는다(→ Method not found).
+    - 도구 입력 검증 오류 메시지는 필드 이름만 남긴다.
+    """
+
+    def _setup_handlers(self) -> None:
+        self._mcp_server.list_tools()(self.list_tools)
+        self._mcp_server.call_tool(validate_input=False)(self.call_tool)
 
     async def call_tool(self, name: str, arguments: dict[str, Any]):
         try:
