@@ -228,7 +228,7 @@
  },
  {
   "name": "compare_marriage_timing",
-  "description": "같은 조건에서 '대출 신청 전에 혼인신고를 한 경우'와 '혼인신고 전 결혼예정자로 신청한 경우'의 상품별 판정·한도·우대 차이와 혼인세액공제 여부를 나란히 비교한다. 입력 항목은 check_options 와 같다(혼인 상태는 두 경우를 모두 계산).",
+  "description": "같은 조건에서 '대출 신청 전에 혼인신고를 한 경우'와 '혼인신고 전 결혼예정자로 신청한 경우'의 상품별 판정·한도·우대 차이와 혼인세액공제 여부를 나란히 비교한다. 혼인 상태는 두 경우를 모두 계산한다.",
   "inputSchema": {
    "properties": {
     "transaction": {
@@ -448,7 +448,7 @@
   "inputSchema": {
    "properties": {
     "product_ids": {
-     "description": "상품 ID 목록(list_programs·check_options 결과의 product_id 값). 예: [\"beotimok_newlywed\"]",
+     "description": "상품 ID 목록. 예: [\"beotimok_newlywed\"]",
      "items": {
       "type": "string"
      },
@@ -536,11 +536,11 @@
  },
  {
   "name": "make_calendar",
-  "description": "build_plan 과 같은 입력으로 만든 일정 가운데 한 경로를 캘린더 형식으로 바꾼다. 결과: 일정마다 구글 캘린더 일정 추가 URL, 그리고 전체 일정을 담은 .ics(iCalendar) 파일 이름과 내용(알림 포함). 일정 고유 ID(UID)는 계획 번호로 정해져 같은 계획의 .ics 를 다시 가져와도 일정이 중복 생성되지 않는다. path 는 build_plan 결과의 경로 이름(A 또는 B).",
+  "description": "잔금일·예식일 기준으로 거꾸로 센 일정 가운데 한 경로를 캘린더 형식으로 바꾼다. 결과: 일정마다 구글 캘린더 일정 추가 URL, 그리고 전체 일정을 담은 .ics(iCalendar) 파일 이름과 내용(알림 포함). 일정 고유 ID(UID)는 계획 번호로 정해져 같은 계획의 .ics 를 다시 가져와도 일정이 중복 생성되지 않는다. path 는 경로 이름(A 혼인신고 먼저, B 결혼예정자로 신청).",
   "inputSchema": {
    "properties": {
     "product_ids": {
-     "description": "상품 ID 목록(list_programs·check_options 결과의 product_id 값). 예: [\"beotimok_newlywed\"]",
+     "description": "상품 ID 목록. 예: [\"beotimok_newlywed\"]",
      "items": {
       "type": "string"
      },
@@ -650,7 +650,7 @@
   "inputSchema": {
    "properties": {
     "product_ids": {
-     "description": "상품 ID 목록(list_programs·check_options 결과의 product_id 값). 예: [\"beotimok_newlywed\"]",
+     "description": "상품 ID 목록. 예: [\"beotimok_newlywed\"]",
      "items": {
       "type": "string"
      },

@@ -68,10 +68,10 @@ def list_changes_core(since=None, product_ids=None) -> dict:
     sd = parse_date(since, "since")
     if product_ids is not None:
         if not isinstance(product_ids, (list, tuple)) or not all(isinstance(x, str) for x in product_ids):
-            raise InputError("product_ids 는 상품 ID 문자열 목록이어야 합니다", "product_ids", "상품 ID 목록은 list_programs 의 product_id")
+            raise InputError("product_ids 는 상품 ID 문자열 목록이어야 합니다", "product_ids", "상품 ID 형식: 영문 소문자와 밑줄(예: beotimok_newlywed)")
         unknown = [x for x in product_ids if x not in loader.products()]
         if unknown:
-            raise InputError("알 수 없는 상품 ID가 있습니다", "product_ids", "상품 ID 목록은 list_programs 의 product_id")
+            raise InputError("알 수 없는 상품 ID가 있습니다", "product_ids", "상품 ID 형식: 영문 소문자와 밑줄(예: beotimok_newlywed)")
     rows = []
     for i, ch in enumerate(loader.changes(), 1):
         end = _period_end(ch["date"])

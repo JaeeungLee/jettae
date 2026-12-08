@@ -12,7 +12,7 @@ WEEKDAYS = "월화수목금토일"
 
 HINT_DATE = "날짜 형식 YYYY-MM-DD(실제 달력 날짜, 1900~2100년)"
 HINT_PARTIAL = "날짜 형식 YYYY-MM-DD · 날짜를 모르면 YYYY-MM 또는 YYYY"
-HINT_COMMON = "날짜 형식 YYYY-MM-DD · 금액 만원 정수 · 상품 ID 목록은 list_programs"
+HINT_COMMON = "날짜 형식 YYYY-MM-DD · 금액 만원 정수 · 상품 ID 형식 영문 소문자와 밑줄"
 
 
 class InputError(Exception):

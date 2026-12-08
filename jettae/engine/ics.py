@@ -59,7 +59,7 @@ def make_calendar_core(product_ids, balance_date, wedding_date=None, move_in_dat
         return plan
     paths = {p["path"]: p for p in plan["paths"]}
     if not isinstance(path, str) or path not in paths:
-        raise InputError("이 계획에 없는 경로입니다", "path", "build_plan 결과의 paths[].path 값(A 또는 B)")
+        raise InputError("이 계획에 없는 경로입니다", "path", "경로 이름 A(혼인신고 먼저) 또는 B(결혼예정자로 신청)")
     path = next(k for k in paths if k == path)  # 결과에는 계획이 만든 값(입력 문자열 아님)을 쓴다
     pid = plan["plan_id"]
     events, excluded = [], []

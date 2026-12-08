@@ -45,12 +45,12 @@ def _offset(did: str, base: dt.date, direction: Optional[str] = None) -> dt.date
 
 def _validate_products(product_ids) -> list[str]:
     if not isinstance(product_ids, (list, tuple)) or not product_ids or not all(isinstance(x, str) for x in product_ids):
-        raise InputError("product_ids 는 상품 ID 문자열 목록이어야 합니다", "product_ids", "상품 ID 목록은 list_programs 의 product_id")
+        raise InputError("product_ids 는 상품 ID 문자열 목록이어야 합니다", "product_ids", "상품 ID 형식: 영문 소문자와 밑줄(예: beotimok_newlywed)")
     prods = loader.products()
     bad = [x for x in product_ids if x not in prods or prods[x]["category"] == "regulation"]
     if bad:
         raise InputError("알 수 없는 상품 ID가 있습니다", "product_ids",
-                         "상품 ID 목록은 list_programs 의 product_id · 규칙표에 없는 지원은 list_programs 의 out_of_scope 문의처")
+                         "상품 ID 형식: 영문 소문자와 밑줄(예: beotimok_newlywed)")
     return sorted(set(product_ids))
 
 
@@ -233,7 +233,7 @@ def build_plan_core(product_ids, balance_date, wedding_date=None, move_in_date=N
         validity = ("기금 원문에 서류 유효기간 문장은 없다(확인 필요). HF·서울시는 '1개월 이내 발급분' 기준이라 신청일 1개월 안에 떼는 것이 안전"
                     if has_fund else "신청일 1개월 이내 발급분")
         A.add("서류 발급", label="신청일 직전", hard=False,
-              detail=f"{_doc_names(doc_ids)}. {validity}. 상세는 document_checklist",
+              detail=f"{_doc_names(doc_ids)}. {validity}. 서류별 발급처·유효기간은 서류 목록 참고",
               sources=doc_ids)
         if has_fund:
             unknowns.append("기금 제출서류 유효기간 — 기금 준비서류 원문에 없음(HF·서울시는 1개월 이내 발급분)")

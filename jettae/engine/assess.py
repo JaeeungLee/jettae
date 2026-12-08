@@ -1466,7 +1466,7 @@ def _state(x: dict) -> str:
 def compare_core(profile: dict) -> dict:
     unknown = sorted(set(profile) - set(CHECK_KEYS) - {"marital_status"})
     if unknown:
-        raise InputError("알 수 없는 입력 이름이 있습니다", "profile", "입력 이름은 check_options 와 같음(marital_status 는 비교에서 무시)")
+        raise InputError("알 수 없는 입력 이름이 있습니다", "profile", "판정 입력과 같은 항목 이름(혼인 상태는 비교에서 두 경우를 모두 계산)")
     if "transaction" not in profile:
         raise InputError("transaction 이 필요합니다", "transaction", "purchase(구입) 또는 jeonse(전세)")
     base = {k: v for k, v in profile.items() if k in CHECK_KEYS}

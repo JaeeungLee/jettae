@@ -77,19 +77,12 @@ class JettaeMCP(FastMCP):
             fields = _field_names(e)
             if fields:
                 raise ToolError("입력 형식 오류 — 확인할 항목: " + ", ".join(fields)) from None
-            raise ToolError("도구 실행 오류(입력 형식: 날짜 YYYY-MM-DD, 금액 만원 정수, 상품 ID는 list_programs 목록)") from None
+            raise ToolError("도구 실행 오류(입력 형식: 날짜 YYYY-MM-DD, 금액 만원 정수)") from None
 
-
-INSTRUCTIONS = (
-    "제때 규칙 서버: 서울의 무주택 신혼부부·결혼예정자가 첫 신혼집(구입·전세)에 쓸 수 있는 정책대출·서울시 지원·세제 혜택의 "
-    "자격·한도·금리·혜택액과 잔금일·예식일 기준 기한을, 공식 원문과 대조한 규칙표로 계산한다. "
-    "금액 단위는 만원, 날짜 형식은 YYYY-MM-DD, 판정 값은 '가능'·'불가'·'확인 필요'. "
-    "판정·날짜마다 source_id 가 있으며 get_source 로 원문 문장·URL을 조회할 수 있다."
-)
 
 mcp = JettaeMCP(
     name="jettae-rules",
-    instructions=INSTRUCTIONS,
+    instructions=None,  # 서버 지침(에이전트 시스템 지시에 붙는 칸)은 쓰지 않는다 — 도구 설명만으로 충분
     host="0.0.0.0",
     port=int(os.environ.get("JETTAE_PORT", "8000")),
     streamable_http_path="/mcp",
@@ -109,7 +102,7 @@ def _ann(title: str) -> ToolAnnotations:
 # ── 공용 입력 형식 ────────────────────────────────────────────────────────────
 ProductIds = Annotated[
     list[str],
-    Field(description="상품 ID 목록(list_programs·check_options 결과의 product_id 값). 예: [\"beotimok_newlywed\"]"),
+    Field(description="상품 ID 목록. 예: [\"beotimok_newlywed\"]"),
 ]
 HouseType = Literal["apartment", "villa", "multi_household", "detached", "officetel"]
 HOUSE_DESC = "주택 종류: apartment 아파트, villa 연립·다세대(빌라), multi_household 다가구, detached 단독, officetel 오피스텔"
@@ -119,7 +112,7 @@ def _safe(fn, **kwargs) -> dict[str, Any]:
     try:
         return _scrub(fn(**kwargs))
     except Exception:  # 내부 오류 문구에도 입력이 섞일 수 있어 고정 문장만 돌려준다
-        return {"error": "계산 중 오류", "hint": "입력 형식: 날짜 YYYY-MM-DD, 금액 만원 정수, 상품 ID는 list_programs 목록"}
+        return {"error": "계산 중 오류", "hint": "입력 형식: 날짜 YYYY-MM-DD, 금액 만원 정수"}
 
 
 def _args(local_vars: dict[str, Any]) -> dict[str, Any]:
@@ -170,7 +163,7 @@ def check_options(
     annotations=_ann("혼인신고 시점 비교"),
     description=(
         "같은 조건에서 '대출 신청 전에 혼인신고를 한 경우'와 '혼인신고 전 결혼예정자로 신청한 경우'의 "
-        "상품별 판정·한도·우대 차이와 혼인세액공제 여부를 나란히 비교한다. 입력 항목은 check_options 와 같다(혼인 상태는 두 경우를 모두 계산)."
+        "상품별 판정·한도·우대 차이와 혼인세액공제 여부를 나란히 비교한다. 혼인 상태는 두 경우를 모두 계산한다."
     ),
 )
 def compare_marriage_timing(
@@ -223,10 +216,10 @@ def build_plan(
 @mcp.tool(
     annotations=_ann("캘린더 일정 만들기"),
     description=(
-        "build_plan 과 같은 입력으로 만든 일정 가운데 한 경로를 캘린더 형식으로 바꾼다. "
+        "잔금일·예식일 기준으로 거꾸로 센 일정 가운데 한 경로를 캘린더 형식으로 바꾼다. "
         "결과: 일정마다 구글 캘린더 일정 추가 URL, 그리고 전체 일정을 담은 .ics(iCalendar) 파일 이름과 내용(알림 포함). "
         "일정 고유 ID(UID)는 계획 번호로 정해져 같은 계획의 .ics 를 다시 가져와도 일정이 중복 생성되지 않는다. "
-        "path 는 build_plan 결과의 경로 이름(A 또는 B)."
+        "path 는 경로 이름(A 혼인신고 먼저, B 결혼예정자로 신청)."
     ),
 )
 def make_calendar(

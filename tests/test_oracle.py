@@ -188,7 +188,8 @@ def test_t6_deterministic_bytes():
 # T7. 규칙표에 없는 상품 / 출시 전 / 2027 혼인신고
 def test_t7_unknown_program():
     out = build_plan(product_ids=["gu_newlywed_jeonse_interest"], balance_date="2027-03-15")
-    assert "error" in out and "list_programs" in out["hint"]
+    # 규칙표에 없는 지원은 계산하지 않고 오류(필드 이름만, 입력 반사 없음). 문의처는 list_programs 의 out_of_scope.
+    assert "error" in out and out["field"] == "product_ids" and "gu_newlywed" not in str(out)
     where = " ".join(o["where"] for o in list_programs()["out_of_scope"])
     assert "구청 주택과" in where and "02-120" in where
 
